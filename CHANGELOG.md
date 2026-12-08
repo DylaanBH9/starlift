@@ -89,6 +89,35 @@ Este documento registra el uso transparente de herramientas de IA generativa (Ge
 
 ---
 
+## HITO 3 (SPA en JavaScript)
+
+### Herramientas utilizadas
+- **Modelo:** GLM 5.3 (asistente de código OpenCode)
+
+- **Ámbito de aplicación:** reescritura del módulo `almacen.js` con `fetch`/`async-await` contra json-server, adaptación de `main.js` a la asincronía con estados de carga/vacio/error, parámetros de búsqueda en URL y redacción de la sección Hito 3 del README.
+
+### Registro de prompts e iteraciones (Hito 3)
+
+#### Iteración 7: Migración de la capa de datos a json-server
+- **Qué se pidió:** Pasar las colecciones del proyecto (categorías, rutinas, usuarios y mensajes) de `datos.js`/`localStorage` a una API falsa con json-server, reescribiendo `almacen.js` con `fetch` y adaptando los consumidores a la asincronía.
+- **Qué devolvió la IA:** El `db.json` con las colecciones, el módulo `almacen.js` reescrito con las cinco funciones asíncronas y los cambios de `try/catch` en los manejadores de formularios.
+- **Qué se conservó:** La estructura del proyecto (mismos módulos y mismas cinco funciones de `almacen.js`) para que el resto de la app no cambiara su forma de trabajar.
+- **Qué se cambió:** Se ajustaron los mensajes de error al tono del proyecto, se decidió usar `PATCH` en lugar de `PUT` para conservar la semántica del hito 2 y se verificó manualmente cada vista con la API en marcha y con la API parada.
+
+#### Iteración 8: Búsqueda, filtro y ordenación por el servidor
+- **Qué se pidió:** Que la búsqueda por texto, los filtros y la ordenación del listado de rutinas los resolviera json-server mediante parámetros en la URL.
+- **Qué devolvió la IA:** La construcción de `URLSearchParams` en `main.js` y el pequeño retardo (debounce) para no lanzar una petición por cada tecla.
+- **Qué se conservó:** El marcado y los estilos de los selectores ya existentes en `comunidad.html`.
+- **Qué se cambió:** Se corrigieron los valores del filtro de nivel para que coincidieran con los datos reales y se añadió el selector de ordenación.
+
+#### Iteración 9: Inicio de sesión simulado y documentación
+- **Qué se pidió:** El formulario de acceso con usuario y correo contra `/usuarios`, la sesión en `sessionStorage` con cabecera común y la sección Hito 3 del README.
+- **Qué devolvió la IA:** El flujo de comprobación de credenciales, la función `renderSesion` y el borrador de la documentación.
+- **Qué se conservó:** El patrón de validación del hito 2 (`novalidate`, validación en `blur`/`input`, `aria-invalid`).
+- **Qué se cambió:** Se reescribió la documentación con el enfoque y las decisiones concretas del proyecto, y se comprobó a mano el flujo completo de entrar, editar y cerrar sesión en el navegador.
+
+---
+
 ## 3. Declaración de Autoría
 
 **3.1 Alcance del uso de IA.** La herramienta Gemini 3.8 Flash se empleó de forma transparente como asistente de productividad para: (a) estructurar tablas de datos y documentación Markdown, (b) automatizar la redacción repetitiva de la sintaxis CSS y descripciones en las variables de Figma, y (c) redactar justificativas técnicas basadas en las pautas WCAG 2.2 y WSG.

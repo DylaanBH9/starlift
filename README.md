@@ -2,7 +2,7 @@
 
 Aplicación web para el seguimiento de entrenamientos de fuerza e hipertrofia. Permite compartir rutinas con notas técnicas fijadas y ejecutar los entrenamientos sin distracciones.
 
-- **Demo en GitHub Pages:** https://dylaanbh9.github.io/starlift/
+- **Demo en GitHub Pages:** https://dylaanbh9.github.io/starlift/ (a partir del hito 3 la demo necesita la API local en marcha; sin `npm run api` las vistas muestran el aviso de error de conexión)
 
 ---
 
@@ -63,7 +63,7 @@ A partir del hito 3 los datos ya no están en el código ni en `localStorage`: l
 | 4 | **Capa de persistencia (`almacen.js`) y validación (`validacion.js`)** en `localStorage` y cookies | Completado |
 | 5 | **Registro, edición y listado de usuarios** en `login.html` sin guardar contraseñas en claro | Completado |
 | 6 | **Formulario de contacto y soporte** en `contacto.html` con validación cruzada, cookie e historial | Completado |
-| 7 | **Filtrado y búsqueda en tiempo real** por tipo de entrenamiento, nivel y texto | Pendiente |
+| 7 | **Filtrado, búsqueda en tiempo real y ordenación** por tipo de entrenamiento, nivel y texto, resueltos por el servidor | Completado |
 | 8 | **Formulario de creación y edición de rutinas** con validación en cliente y ejercicios dinámicos | Pendiente |
 | 9 | **Persistencia local de rutinas** propias y guardadas en `biblioteca.html` | Pendiente |
 | 10 | **Modo Tracker interactivo** con cronómetro de sesión y progreso de series completadas | Pendiente |
@@ -112,3 +112,59 @@ A partir del hito 3 los datos ya no están en el código ni en `localStorage`: l
 ### Qué ha costado más
 - Coordinar la edición de un usuario existente en `login.html` cambiando automáticamente de pestaña y rellenando sus datos sin haber guardado la contraseña en `localStorage`.
 - Mantener sincronizado `aria-describedby` cuando un campo combina una pista permanente (como `#hint-reg-password`) con el mensaje dinámico de error (`#error-reg-password`).
+
+---
+
+## Hito 3
+
+### Qué se ha hecho
+- Montada una API REST falsa con **json-server 0.17.4** a partir de un `db.json` con las colecciones `categorias`, `rutinas`, `usuarios` y `mensajes` (script `npm run api`). `datos.js` desaparece y `localStorage` deja de usarse para datos: todo pasa por `almacen.js`.
+- Reescrito `almacen.js` con `fetch` + `async/await`: `GET` (`obtenerTodos`, `obtenerPorId`), `POST` (`crear`), `PATCH` (`actualizar`) y `DELETE` (`borrar`), comprobando `response.ok` y lanzando el error yo mismo. Las funciones de cookies del hito 2 se quedan igual.
+- La app espera los datos con `await` dentro de funciones `async` y captura los fallos con `try/catch`: el formulario se vacía y la vista se actualiza solo si el guardado ha ido bien. Estados visibles de «cargando», lista vacía y error de servidor (parando `npm run api` se ve el aviso en todas las vistas).
+- Además del JSON, `contacto.html` carga con `fetch` el fichero de texto `ayuda.txt` y lo muestra tal cual con `response.text()`.
+- En `comunidad.html` la búsqueda por texto (mientras escribes, con un pequeño retardo para no lanzar una petición por tecla), el filtro por categoría/nivel y la ordenación por valoración o guardados se combinan en una sola petición: viajan en la URL con `URLSearchParams` (`q`, `categoriaId`, `nivel`, `_sort`, `_order`) y los resuelve el servidor.
+- Inicio de sesión simulado en `login.html` con **nombre de usuario y correo** (sin contraseña: nunca se guardó y en una app real se comprueba en el servidor). Se pide al servidor solo esa cuenta con `obtenerTodos('usuarios', parametros)`; si llega una lista vacía, el acceso falla con un mensaje junto al formulario. El usuario entra en `sessionStorage`, su nombre aparece en la cabecera de todas las páginas con botón de «Cerrar sesión», y los botones de editar/borrar usuarios solo aparecen con sesión iniciada.
+
+### Cargar los datos de forma asíncrona frente a tenerlos en el código
+La ventaja principal es que los datos dejan de ser de solo lectura: en el hito 1 `datos.js` era un fichero estático que solo podía cambiar yo editando el código, y en el hito 2 `localStorage` solo veía los cambios mi navegador. Ahora varias pestañas (o varias personas) comparten los mismos datos del `db.json`, y crear un mensaje o un usuario se guarda de verdad en el servidor. Además la primera carga de la página no arrastra las 10 rutinas con sus ejercicios en el HTML/JS.
+
+El inconveniente es que el dato ya no está *ahí* al arrancar: llega cuando llega. Eso me ha obligado a cambiar `main.js` por dentro: el render ya no puede ser la última línea de un bucle sincrónico, sino que espera (`await`) dentro de funciones `async`, y cada vista necesita tres estados que antes no existían («cargando…», lista vacía y el aviso de que el servidor no responde). También hay que decidir qué pasa si falla un guardado: yo conservo lo escrito y muestro el error en vez de vaciar el formulario.
+
+### Por qué `fetch` con `async/await` y no las alternativas
+`XMLHttpRequest` exige manejar eventos (`onreadystatechange`), comprobar `readyState` a mano y anidar callbacks: para cinco operaciones (`GET`, `POST`, `PATCH`, `DELETE`…) acabarías con el mismo código repetido cinco veces en un estilo totalmente distinto al resto del módulo. Con `fetch` + `.then()` el código queda en cadena pero se rompe en cuanto necesitas combinar dos awaits condicionales: en el detalle de rutina primero espero la rutina y **después**, según su categoría, pido las hermanas; con `.then()` eso es una pirámide de funciones anónimas, y con `async/await` son dos líneas seguidas que se leen como suena:
+
+```js
+const categorias = await obtenerTodos('categorias');
+rutina = await obtenerPorId('rutinas', idBuscado);
+
+let hermanas = [];
+if (rutina) {
+    const filtroCategoria = new URLSearchParams({ categoriaId: rutina.categoriaId });
+    hermanas = (await obtenerTodos('rutinas', filtroCategoria))
+        .filter((item) => item.id !== rutina.id);
+}
+```
+
+Y el `try/catch` de alrededor captura de golpe todo el bloque: con `.then()` habría que encadenar un `.catch()` por cada llamada.
+
+### Qué protege (y qué no) el inicio de sesión simulado
+Lo único que hace de verdad es preguntarle al servidor si existe una cuenta con ese usuario y ese correo, y acordarse de quién entró en `sessionStorage` para pintar su nombre en la cabecera. No protege absolutamente nada: yo compruebo la sesión en el navegador, y el navegador es del cliente. El aviso de «inicia sesión para editar o borrar» solo oculta botones, pero cualquiera puede abrir la consola (o el propio `db.json`) y lanzar un `DELETE http://localhost:3000/usuarios/1` directamente contra json-server, que se lo permite sin preguntar. Tampoco hay contraseña, así que entrar con la cuenta de otro es cuestión de acertar dos campos de texto.
+
+En una app real haría falta que el servidor comprobara credenciales (contraseña con hash + salt), devolviera un token o cookie de sesión firmada, y **él mismo** rechazara con un 401 cualquier `POST/PUT/DELETE` que no llegara con ese token. El frontend entonces solo sería la interfaz: la decisión de quién puede qué no podría tomarse nunca en el navegador.
+
+### Una petición real de la app: qué va en la URL y qué en el cuerpo
+Al guardar un mensaje de contacto, `crear('mensajes', dato)` lanza:
+
+- **URL:** `POST http://localhost:3000/mensajes` — el *verbo* y el *destino* van aquí, y nada más. El `id` no se envía: lo genera json-server.
+- **Cuerpo:** el dato en JSON, porque `method` es `POST`, con la cabecera `Content-Type: application/json` y `JSON.stringify(dato)`:
+
+    ```json
+    { "nombre": "Dylan", "email": "dylan@ejemplo.com", "telefono": "", "prefiereLlamada": false,
+      "motivo": "sugerencia", "motivoTexto": "Sugerencia de mejora", "mensaje": "…", "fechaEnvio": "2026-12-08" }
+    ```
+
+- **Respuesta:** JSON también (el registro creado, con su `id` nuevo), que se lee con `response.json()`.
+
+Es el reparto contrario al de la búsqueda del listado: en `GET /rutinas?q=full%20body&nivel=Avanzado&_sort=valoracion&_order=desc` no hay cuerpo, los criterios viajan en la URL, porque `GET` sirve para *pedir* datos filtrados, no para *mandarlos*.
+
+Con el fichero de texto la diferencia es solo el formato de llegada: `obtenerTexto('ayuda.txt')` hace un `GET` sin cuerpo igual que el de una colección, pero el servidor devuelve texto plano (`Content-Type: text/plain`), así que se lee con `response.text()` y se pinta tal cual en la página, conservando los saltos de línea con `white-space: pre-line`.
