@@ -1,3 +1,12 @@
+export const enlacesNavegacion = [
+    { texto: 'Inicio', href: '' },
+    { texto: 'Explorar', href: 'comunidad.html' },
+    { texto: 'Crear Rutina', href: 'crear-rutina.html' },
+    { texto: 'Biblioteca', href: 'biblioteca.html' },
+    { texto: 'Mi Perfil', href: '' },
+];
+
+
 export const categorias = [
     { id: 'push', nombre: 'Push Day', descripcion: 'Empuje: pecho, hombro anterior y tríceps' },
     { id: 'pull', nombre: 'Pull Day', descripcion: 'Tirón: espalda, deltoides posterior y bíceps' },

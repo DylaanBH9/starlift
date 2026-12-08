@@ -141,8 +141,10 @@
   text-decoration: none;
 }
 
-.footer-nav__link:hover {
+.footer-nav__link:hover,
+.footer-nav__link[aria-current="page"] {
   text-decoration: underline;
+  color: var(--color-primary);
 }
 
 /* --- Formularios, Inputs y Píldoras Seleccionables --- */
@@ -179,6 +181,10 @@ fieldset {
   color: var(--color-on-surface);
 }
 
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
 .choice {
   display: flex;
   align-items: center;
@@ -194,6 +200,21 @@ fieldset {
   block-size: 1.125rem;
   margin: 0;
   accent-color: var(--color-primary);
+}
+
+.choice__control[aria-invalid="true"] {
+  outline: 2px solid var(--color-error);
+  outline-offset: 2px;
+}
+
+.form-error {
+  font: var(--font-caption);
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+.form-error:empty {
+  display: none;
 }
 
 .slot {
@@ -508,4 +529,55 @@ progress {
 .summary-card,
 .card {
   --stack-gap: var(--space-3);
+}
+
+.button[hidden],
+form[hidden] {
+  display: none;
+}
+
+.auth-card,
+.auth-card .o-stack,
+.auth-layout__intro,
+#form-contacto {
+  --stack-gap: var(--space-3);
+}
+
+dialog {
+  max-inline-size: min(100% - 2rem, 28rem);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+dialog:not([open]) {
+  display: none;
+}
+
+dialog[open] {
+  margin: auto;
+  max-inline-size: min(100% - 2rem, 28rem);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+#abrir-condiciones {
+  text-decoration: underline;
+}
+
+.field.o-cluster {
+  flex-direction: row;
+  align-items: center;
+}
+
+.form-error {
+  flex-basis: 100%;
+  font: var(--font-caption);
+  font-weight: 600;
+  color: var(--color-error);
 }

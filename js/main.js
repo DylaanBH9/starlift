@@ -1,4 +1,4 @@
-import { categorias, rutinas } from './datos.js';
+import { categorias, rutinas, enlacesNavegacion } from './datos.js';
 import {
     obtenerTodos,
     obtenerPorId,
@@ -22,6 +22,7 @@ import {
 } from './validacion.js';
 import {
     marcarNavegacionActiva,
+    renderNavegacion,
     renderListadoRutinas,
     renderDetalleRutina,
     mostrarError,
@@ -29,6 +30,9 @@ import {
     renderMensajes,
 } from './ui.js';
 
+const contenedorNav = document.querySelector('#side-nav-list');
+const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
+renderNavegacion(enlacesNavegacion, contenedorNav, rutaActual);
 marcarNavegacionActiva();
 
 // HITO 1
@@ -36,8 +40,22 @@ const contenedorListado = document.querySelector('#rutinas-list');
 const templateTarjeta = document.querySelector('#rutina-card-template');
 const contadorListado = document.querySelector('#rutinas-count');
 
+function filtrarRutinasCategoria(lista, categoriaId) {
+    if (!categoriaId) return lista;
+    return lista.filter((rutina) => rutina.categoriaId === categoriaId);
+}
+
+const selectCategoria = document.querySelector('#workout-type');
+
 if (contenedorListado && templateTarjeta) {
     renderListadoRutinas(rutinas, categorias, contenedorListado, templateTarjeta, contadorListado);
+
+    if (selectCategoria) {
+        selectCategoria.addEventListener('change', () => {
+            const filtradas = filtrarRutinasCategoria(rutinas, selectCategoria.value);
+            renderListadoRutinas(filtradas, categorias, contenedorListado, templateTarjeta, contadorListado);
+        });
+    }
 }
 
 const contenedorDetalle = document.querySelector('#detalle-rutina');
@@ -46,7 +64,7 @@ if (contenedorDetalle) {
     const params = new URLSearchParams(window.location.search);
     const idBuscado = Number(params.get('id')) || rutinas[0].id;
     const rutinaEncontrada = rutinas.find((item) => item.id === idBuscado);
-    renderDetalleRutina(rutinaEncontrada, categorias);
+    renderDetalleRutina(rutinaEncontrada, categorias, rutinas);
 }
 
 // HITO 2

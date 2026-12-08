@@ -12,6 +12,31 @@ export function marcarNavegacionActiva() {
     });
 }
 
+export function renderNavegacion(enlaces, contenedor, rutaActual) {
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+
+    enlaces.forEach((item) => {
+        const li = document.createElement('li');
+        const enlace = document.createElement('a');
+        const esActiva = esEnlaceActivo(rutaActual, item.href);
+
+        enlace.href = item.href;
+        enlace.textContent = item.texto;
+        enlace.className = esActiva ? 'button button--block' : 'button button--secondary button--block';
+
+        if (esActiva) {
+            enlace.setAttribute('aria-current', 'page');
+        }
+
+        li.append(enlace);
+        contenedor.append(li);
+    });
+}
+
+function esEnlaceActivo(rutaActual, rutaNav){ return rutaNav === rutaActual}
+
 export function renderListadoRutinas(rutinas, categorias, contenedor, template, contadorElemento) {
     if (!contenedor || !template) return;
 
@@ -46,7 +71,7 @@ export function renderListadoRutinas(rutinas, categorias, contenedor, template, 
     });
 }
 
-export function renderDetalleRutina(rutina, categorias) {
+export function renderDetalleRutina(rutina, categorias, rutinas = []) {
     const contenedor = document.querySelector('#detalle-rutina');
     if (!contenedor) return;
 
@@ -96,6 +121,32 @@ export function renderDetalleRutina(rutina, categorias) {
         li.append(article);
         listaEjercicios.append(li);
     });
+
+    const listaHermanas = document.querySelector('#detalle-hermanas');
+    if (listaHermanas) {
+        listaHermanas.replaceChildren();
+
+        const rutinasHermanas = rutinas.filter(
+            (item) => item.categoriaId === rutina.categoriaId && item.id !== rutina.id,
+        );
+
+        if (rutinasHermanas.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'card__meta';
+            li.textContent = 'No hay otras rutinas en esta categoría.';
+            listaHermanas.append(li);
+        } else {
+            rutinasHermanas.forEach((hermana) => {
+                const li = document.createElement('li');
+                const enlace = document.createElement('a');
+                enlace.href = `detalle-rutina.html?id=${hermana.id}`;
+                enlace.className = 'card__action-link';
+                enlace.textContent = `${hermana.titulo} · ${hermana.duracion}`;
+                li.append(enlace);
+                listaHermanas.append(li);
+            });
+        }
+    }
 }
 
 export function mostrarError(campo, mensaje) {
