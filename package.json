@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "sass --watch scss/main.scss:css/main.css",
+    "api": "json-server --watch db.json",
     "build": "sass --style=compressed --no-source-map scss/main.scss:css/main.css",
     "lint": "eslint js/"
   },
@@ -24,6 +25,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "json-server": "^0.17.4",
     "sass": "^1.108.2"
   }
 }

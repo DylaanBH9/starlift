@@ -6,6 +6,30 @@ Aplicación web para el seguimiento de entrenamientos de fuerza e hipertrofia. P
 
 ---
 
+## Cómo poner en marcha el proyecto
+
+A partir del hito 3 los datos ya no están en el código ni en `localStorage`: los sirve una API REST falsa montada con **json-server** desde el fichero `db.json`.
+
+1. **Instalar las dependencias** (solo la primera vez):
+
+    ```bash
+    npm install
+    ```
+
+2. **Arrancar la API** en una terminal (debe quedar abierta, watching `db.json`):
+
+    ```bash
+    npm run api
+    ```
+
+    Esto levanta json-server en `http://localhost:3000` y crea las rutas `/categorias`, `/rutinas`, `/usuarios` y `/mensajes`.
+
+3. **Abrir la web** en otra terminal o con Live Server (VS Code): servir la carpeta del proyecto (por ejemplo con la extensión *Live Server*) y abrir `index.html`.
+
+> ⚠️ La web necesita las dos cosas a la vez: json-server en el puerto 3000 y la página servida por Live Server. Si paramos `npm run api`, la app avisa con un mensaje de error en lugar de quedarse colgada.
+
+---
+
 ## Enlaces de la Entrega (Órbita 1)
 
 1. **Tablero de Investigación (FigJam):** [Enlace al FigJam](https://www.figma.com/board/vNkTZqsDbqTOO8d2rqQYn2/StarLift?version-id=2411695622180585569&node-id=44-223&t=AFJSUkfzpqqzLQHJ-0)
