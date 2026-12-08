@@ -50,11 +50,9 @@
 
                     <p class="field">
                         <label class="field__label" for="workout-type">Tipo de entrenamiento</label>
+                        <!-- Las opciones se rellenan desde la API al cargar la página -->
                         <select class="input" id="workout-type" name="type">
                             <option value="">Todos los tipos</option>
-                            <option value="push">Push Day</option>
-                            <option value="pull">Pull Day</option>
-                            <option value="legs">Leg Day</option>
                         </select>
                     </p>
 
@@ -62,9 +60,18 @@
                         <label class="field__label" for="workout-level">Nivel</label>
                         <select class="input" id="workout-level" name="level">
                             <option value="">Todos los niveles</option>
-                            <option value="principiante">Principiante</option>
-                            <option value="intermedio">Intermedio</option>
-                            <option value="avanzado">Avanzado</option>
+                            <option value="Principiante">Principiante</option>
+                            <option value="Intermedio">Intermedio</option>
+                            <option value="Avanzado">Avanzado</option>
+                        </select>
+                    </p>
+
+                    <p class="field">
+                        <label class="field__label" for="workout-sort">Ordenar por</label>
+                        <select class="input" id="workout-sort" name="sort">
+                            <option value="">Sin ordenar</option>
+                            <option value="valoracion">Mejor valoradas</option>
+                            <option value="guardados">Más guardadas</option>
                         </select>
                     </p>
                 </form>

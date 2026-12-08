@@ -55,7 +55,7 @@ export function renderListadoRutinas(rutinas, categorias, contenedor, template, 
     contenedor.replaceChildren();
 
     if (contadorElemento) {
-        contadorElemento.textContent = `${rutinas.length} rutinas disponibles · Lista completa`;
+        contadorElemento.textContent = `${rutinas.length} rutinas encontradas`;
     }
 
     if (rutinas.length === 0) {

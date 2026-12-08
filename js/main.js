@@ -47,41 +47,51 @@ const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
 renderNavegacion(enlacesNavegacion, contenedorNav, rutaActual);
 marcarNavegacionActiva();
 
-// HITO 1 + 3 · Listado de rutinas de la comunidad (ahora llega del servidor)
+// HITO 1 + 3 · Listado de rutinas de la comunidad. La búsqueda, el filtro y
+// la ordenación los resuelve el servidor: viajan en la URL como parámetros
+// (q, categoriaId, nivel, _sort, _order) y no en el cuerpo de la petición.
 
 const contenedorListado = document.querySelector('#rutinas-list');
 const templateTarjeta = document.querySelector('#rutina-card-template');
 const contadorListado = document.querySelector('#rutinas-count');
+const inputBuscar = document.querySelector('#search-routine');
 const selectCategoria = document.querySelector('#workout-type');
+const selectNivel = document.querySelector('#workout-level');
+const selectOrden = document.querySelector('#workout-sort');
 
-// Mientras llegan los datos guardamos aquí lo último cargado para poder
-// re-renderizar al cambiar el filtro sin repetir la petición.
-let categoriasCargadas = [];
-let rutinasCargadas = [];
+// El desplegable de categorías se rellena una sola vez, con las categorías
+// que llegan del servidor
+function rellenarCategorias(categorias) {
+    if (!selectCategoria || selectCategoria.dataset.relleno === '1') return;
 
-function filtrarRutinasCategoria(lista, categoriaId) {
-    if (!categoriaId) return lista;
-    return lista.filter((rutina) => rutina.categoriaId === categoriaId);
+    categorias.forEach((cat) => {
+        const opcion = document.createElement('option');
+        opcion.value = cat.id;
+        opcion.textContent = cat.nombre;
+        selectCategoria.append(opcion);
+    });
+    selectCategoria.dataset.relleno = '1';
 }
 
 async function cargarRutinas() {
     renderEstado(contenedorListado, 'Cargando rutinas…');
 
+    const parametros = new URLSearchParams();
+    if (inputBuscar && inputBuscar.value.trim()) parametros.set('q', inputBuscar.value.trim());
+    if (selectCategoria && selectCategoria.value) parametros.set('categoriaId', selectCategoria.value);
+    if (selectNivel && selectNivel.value) parametros.set('nivel', selectNivel.value);
+    if (selectOrden && selectOrden.value) {
+        parametros.set('_sort', selectOrden.value);
+        parametros.set('_order', 'desc');
+    }
+
     try {
         const [categorias, rutinas] = await Promise.all([
             obtenerTodos('categorias'),
-            obtenerTodos('rutinas'),
+            obtenerTodos('rutinas', parametros),
         ]);
-        categoriasCargadas = categorias;
-        rutinasCargadas = rutinas;
-
-        renderListadoRutinas(
-            filtrarRutinasCategoria(rutinasCargadas, selectCategoria ? selectCategoria.value : ''),
-            categoriasCargadas,
-            contenedorListado,
-            templateTarjeta,
-            contadorListado,
-        );
+        rellenarCategorias(categorias);
+        renderListadoRutinas(rutinas, categorias, contenedorListado, templateTarjeta, contadorListado);
     } catch (error) {
         renderEstado(contenedorListado, `${error.message}. Comprueba que la API está en marcha (npm run api).`);
     }
@@ -90,17 +100,19 @@ async function cargarRutinas() {
 if (contenedorListado && templateTarjeta) {
     cargarRutinas();
 
-    if (selectCategoria) {
-        selectCategoria.addEventListener('change', () => {
-            renderListadoRutinas(
-                filtrarRutinasCategoria(rutinasCargadas, selectCategoria.value),
-                categoriasCargadas,
-                contenedorListado,
-                templateTarjeta,
-                contadorListado,
-            );
+    // La búsqueda actualiza el listado mientras escribes, con un pequeño
+    // retardo para no lanzar una petición por cada tecla
+    let temporizador = null;
+    if (inputBuscar) {
+        inputBuscar.addEventListener('input', () => {
+            clearTimeout(temporizador);
+            temporizador = setTimeout(cargarRutinas, 300);
         });
     }
+
+    [selectCategoria, selectNivel, selectOrden].forEach((select) => {
+        if (select) select.addEventListener('change', cargarRutinas);
+    });
 }
 
 // HITO 1 + 3 · Detalle de rutina: se pide al servidor solo la rutina pedida
