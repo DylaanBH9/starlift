@@ -56,6 +56,27 @@ export async function obtenerTexto(ruta) {
     return (await pedir(ruta)).text();
 }
 
+// --- Sesión simulada (hito 3): sessionStorage, no localStorage ---
+// Así los datos de la sesión solo viven mientras la pestaña está abierta
+
+const CLAVE_SESION = 'starlift_sesion';
+
+export function guardarSesion(usuario) {
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuario));
+}
+
+export function leerSesion() {
+    try {
+        return JSON.parse(sessionStorage.getItem(CLAVE_SESION));
+    } catch {
+        return null;
+    }
+}
+
+export function borrarSesion() {
+    sessionStorage.removeItem(CLAVE_SESION);
+}
+
 // --- Cookies (se quedan como en el hito 2) ---
 
 export function guardarCookie(nombre, valor, dias = 30) {

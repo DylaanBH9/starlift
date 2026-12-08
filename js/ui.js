@@ -186,10 +186,45 @@ export function mostrarError(campo, mensaje) {
     }
 }
 
-export function renderUsuarios(usuarios, contenedor, contador) {
+// Cabecera de sesión común a todas las páginas: si hay usuario logueado
+// muestra su nombre y el botón para cerrar sesión; si no, el acceso
+export function renderSesion(sesion) {
+    const slot = document.querySelector('#session-slot');
+    if (!slot) return;
+
+    slot.replaceChildren();
+
+    if (!sesion) {
+        const enlace = document.createElement('a');
+        enlace.href = 'login.html';
+        enlace.className = 'button button--secondary';
+        enlace.textContent = 'Iniciar sesión';
+        slot.append(enlace);
+        return;
+    }
+
+    const badge = document.createElement('a');
+    badge.href = 'biblioteca.html';
+    badge.className = 'user-badge';
+    badge.textContent = `@${sesion.usuario}`;
+
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'button button--secondary';
+    boton.id = 'btn-cerrar-sesion';
+    boton.textContent = 'Cerrar sesión';
+
+    slot.append(badge, boton);
+}
+
+export function renderUsuarios(usuarios, contenedor, contador, puedeEditar) {
     if (!contenedor) return;
     contenedor.replaceChildren();
-    if (contador) contador.textContent = `${usuarios.length} usuarios registrados`;
+    if (contador) {
+        contador.textContent = puedeEditar
+            ? `${usuarios.length} usuarios registrados`
+            : `${usuarios.length} usuarios registrados · inicia sesión para editar o borrar`;
+    }
 
     if (usuarios.length === 0) {
         const li = document.createElement('li');
@@ -212,25 +247,33 @@ export function renderUsuarios(usuarios, contenedor, contador) {
         info.className = 'card__meta';
         info.textContent = `${user.email} · Nacimiento: ${user.fechaNacimiento}`;
 
-        const acciones = document.createElement('p');
-        acciones.className = 'o-cluster';
+        article.append(titulo, info);
 
-        const btnEditar = document.createElement('button');
-        btnEditar.type = 'button';
-        btnEditar.className = 'button button--secondary';
-        btnEditar.dataset.accion = 'editar';
-        btnEditar.dataset.id = user.id;
-        btnEditar.textContent = 'Editar';
+        // Los botones de editar y borrar solo se pintan con sesión iniciada.
+        // (Ocultarlos en la interfaz no protege nada: cualquiera puede llamar
+        // a la API directamente; en una app real lo comprobaría el servidor.)
+        if (puedeEditar) {
+            const acciones = document.createElement('p');
+            acciones.className = 'o-cluster';
 
-        const btnBorrar = document.createElement('button');
-        btnBorrar.type = 'button';
-        btnBorrar.className = 'button button--danger';
-        btnBorrar.dataset.accion = 'borrar';
-        btnBorrar.dataset.id = user.id;
-        btnBorrar.textContent = 'Borrar';
+            const btnEditar = document.createElement('button');
+            btnEditar.type = 'button';
+            btnEditar.className = 'button button--secondary';
+            btnEditar.dataset.accion = 'editar';
+            btnEditar.dataset.id = user.id;
+            btnEditar.textContent = 'Editar';
 
-        acciones.append(btnEditar, btnBorrar);
-        article.append(titulo, info, acciones);
+            const btnBorrar = document.createElement('button');
+            btnBorrar.type = 'button';
+            btnBorrar.className = 'button button--danger';
+            btnBorrar.dataset.accion = 'borrar';
+            btnBorrar.dataset.id = user.id;
+            btnBorrar.textContent = 'Borrar';
+
+            acciones.append(btnEditar, btnBorrar);
+            article.append(acciones);
+        }
+
         li.append(article);
         contenedor.append(li);
     });

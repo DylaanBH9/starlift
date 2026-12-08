@@ -22,6 +22,10 @@
             <li><a href="contacto.html" class="main-nav__link">Contacto</a></li>
         </ul>
     </nav>
+
+    <menu class="header__user o-cluster" role="list">
+        <li id="session-slot" class="o-cluster"></li>
+    </menu>
 </header>
 
 <main class="main o-container o-stack">
@@ -53,24 +57,22 @@
                 </label>
             </fieldset>
 
-            <!-- FORMULARIO 1: INICIAR SESIÓN -->
+            <!-- FORMULARIO 1: INICIAR SESIÓN (HITO 3: usuario + correo, sin contraseña) -->
             <form id="form-login" class="o-stack" novalidate>
+                <p class="field">
+                    <label class="field__label" for="login-usuario">Nombre de usuario</label>
+                    <input class="input" type="text" id="login-usuario" name="usuario" placeholder="ej. KevinBH" required minlength="3" maxlength="20" autocomplete="username">
+                    <small id="error-login-usuario" class="form-error" aria-live="polite"></small>
+                </p>
+
                 <p class="field">
                     <label class="field__label" for="login-email">Correo electrónico</label>
                     <input class="input" type="email" id="login-email" name="email" placeholder="correo@ejemplo.com" autocomplete="email" required>
                     <small id="error-login-email" class="form-error" aria-live="polite"></small>
                 </p>
 
-                <p class="field">
-                    <label class="field__label" for="login-password">Contraseña</label>
-                    <input class="input" type="password" id="login-password" name="password" autocomplete="current-password" required minlength="8">
-                    <small id="error-login-password" class="form-error" aria-live="polite"></small>
-                </p>
-
-                <label class="choice" for="login-show-password">
-                    <input class="choice__control" type="checkbox" id="login-show-password">
-                    Mostrar contraseña
-                </label>
+                <!-- Mensaje de acceso fallido, junto al formulario y sin alert -->
+                <p id="error-login-form" class="form-error" role="alert" aria-live="polite"></p>
 
                 <button type="submit" class="button button--block">Iniciar sesión</button>
             </form>
@@ -91,23 +93,27 @@
                     <small id="error-reg-email" class="form-error" aria-live="polite"></small>
                 </p>
 
-                <p class="field">
-                    <label class="field__label" for="reg-password">Contraseña</label>
-                    <input class="input" type="password" id="reg-password" name="password" required minlength="8" aria-describedby="hint-reg-password" autocomplete="new-password">
-                    <small id="hint-reg-password" class="field__hint">Mínimo 8 caracteres, una mayúscula y un número.</small>
-                    <small id="error-reg-password" class="form-error" aria-live="polite"></small>
-                </p>
+                <!-- HITO 3: al editar un usuario este grupo se oculta, porque
+                     la contraseña nunca se guarda y no hay nada que pedir -->
+                <div class="o-stack" id="reg-password-group">
+                    <p class="field">
+                        <label class="field__label" for="reg-password">Contraseña</label>
+                        <input class="input" type="password" id="reg-password" name="password" required minlength="8" aria-describedby="hint-reg-password" autocomplete="new-password">
+                        <small id="hint-reg-password" class="field__hint">Mínimo 8 caracteres, una mayúscula y un número.</small>
+                        <small id="error-reg-password" class="form-error" aria-live="polite"></small>
+                    </p>
 
-                <p class="field">
-                    <label class="field__label" for="reg-password-repeat">Repetir contraseña</label>
-                    <input class="input" type="password" id="reg-password-repeat" name="passwordRepeat" required minlength="8" autocomplete="new-password">
-                    <small id="error-reg-password-repeat" class="form-error" aria-live="polite"></small>
-                </p>
+                    <p class="field">
+                        <label class="field__label" for="reg-password-repeat">Repetir contraseña</label>
+                        <input class="input" type="password" id="reg-password-repeat" name="passwordRepeat" required minlength="8" autocomplete="new-password">
+                        <small id="error-reg-password-repeat" class="form-error" aria-live="polite"></small>
+                    </p>
 
-                <label class="choice" for="reg-show-password">
-                    <input class="choice__control" type="checkbox" id="reg-show-password">
-                    Mostrar contraseñas
-                </label>
+                    <label class="choice" for="reg-show-password">
+                        <input class="choice__control" type="checkbox" id="reg-show-password">
+                        Mostrar contraseñas
+                    </label>
+                </div>
 
                 <p class="field">
                     <label class="field__label" for="reg-fecha-nacimiento">Fecha de nacimiento</label>
@@ -163,10 +169,10 @@
 <dialog id="dialog-condiciones" class="card o-stack" aria-labelledby="titulo-condiciones">
     <h2 id="titulo-condiciones">Condiciones de uso y privacidad</h2>
     <p class="field__hint">
-        StarLift guarda tu nombre de usuario, correo y fecha de nacimiento en el almacenamiento local de tu navegador (localStorage) para gestionar tus perfiles de entrenamiento.
+        StarLift guarda tu nombre de usuario, correo y fecha de nacimiento en su servidor para gestionar tus perfiles de entrenamiento. La contraseña nunca se almacena.
     </p>
     <p class="field__hint">
-        Por seguridad, tu contraseña nunca se almacena en el navegador ni se comparte con terceros. Debes tener al menos 16 años para registrarte.
+        Por seguridad, tu contraseña no se almacena ni se comparte con terceros. Debes tener al menos 16 años para registrarte.
     </p>
     <button type="button" id="cerrar-condiciones" class="button button--block">Entendido</button>
 </dialog>

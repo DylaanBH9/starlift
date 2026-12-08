@@ -18,7 +18,9 @@ export function validarEmail(valor, { required = true } = {}) {
 }
 
 export function validarPassword(valor, { required = true, minLength = 8 } = {}) {
-    if (required && !valor) return 'La contraseña es obligatoria.';
+    // Si está vacía y no es obligatoria (al editar no se pide contraseña),
+    // se da por válida sin comprobar el resto de reglas
+    if (!valor) return required ? 'La contraseña es obligatoria.' : null;
     if (valor.length < minLength) return `Mínimo ${minLength} caracteres.`;
     if (!/[A-ZÁÉÍÓÚÑ]/.test(valor)) return 'Debe incluir al menos una mayúscula.';
     if (!/\d/.test(valor)) return 'Debe incluir al menos un número.';

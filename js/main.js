@@ -18,6 +18,9 @@ import {
     obtenerTexto,
     guardarCookie,
     leerCookie,
+    guardarSesion,
+    leerSesion,
+    borrarSesion,
 } from './almacen.js';
 import {
     validarUsuario,
@@ -38,6 +41,7 @@ import {
     renderDetalleRutina,
     renderEstado,
     mostrarError,
+    renderSesion,
     renderUsuarios,
     renderMensajes,
 } from './ui.js';
@@ -46,6 +50,23 @@ const contenedorNav = document.querySelector('#side-nav-list');
 const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
 renderNavegacion(enlacesNavegacion, contenedorNav, rutaActual);
 marcarNavegacionActiva();
+
+// HITO 3 · Sesión simulada: la cabecera cambia al entrar o salir
+// sin recargar la página
+
+function actualizarCabecera() {
+    renderSesion(leerSesion());
+}
+actualizarCabecera();
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#btn-cerrar-sesion')) return;
+
+    borrarSesion();
+    actualizarCabecera();
+    // Las páginas que muestran datos según quién ha entrado se refrescan
+    document.dispatchEvent(new CustomEvent('sesion-cambiada'));
+});
 
 // HITO 1 + 3 · Listado de rutinas de la comunidad. La búsqueda, el filtro y
 // la ordenación los resuelve el servidor: viajan en la URL como parámetros
@@ -246,42 +267,46 @@ if (formRegistro && formLogin) {
         btnCerrarCondiciones.addEventListener('click', () => dialogCondiciones.close());
     }
 
-    // Lógica de Iniciar Sesión
+    // Lógica de Iniciar Sesión (HITO 3: usuario + correo, sin contraseña;
+    // en una app real la contraseña se comprueba en el servidor)
+    const loginUsuario = formLogin.querySelector('#login-usuario');
     const loginEmail = formLogin.querySelector('#login-email');
-    const loginPass = formLogin.querySelector('#login-password');
-    const loginShowPass = formLogin.querySelector('#login-show-password');
-
-    loginShowPass.addEventListener('change', () => {
-        loginPass.type = loginShowPass.checked ? 'text' : 'password';
-    });
+    const errorLogin = formLogin.querySelector('#error-login-form');
 
     conectarFormulario(
         formLogin,
         [
+            [loginUsuario, (c) => validarUsuario(c.value, { required: c.required, minLength: c.minLength, maxLength: c.maxLength })],
             [loginEmail, (c) => validarEmail(c.value, { required: c.required })],
-            [loginPass, (c) => validarPassword(c.value, { required: c.required, minLength: c.minLength })],
         ],
-        async () => {
-            let usuariosGuardados;
+        async (limpiar) => {
+            errorLogin.textContent = '';
+
+            // Pedimos al servidor SOLO el usuario que coincide con el
+            // nombre de usuario y el correo escritos: viajan en la URL
+            const parametros = new URLSearchParams();
+            parametros.set('usuario', loginUsuario.value.trim());
+            parametros.set('email', loginEmail.value.trim());
+
+            let usuarios;
             try {
-                usuariosGuardados = await obtenerTodos('usuarios');
+                usuarios = await obtenerTodos('usuarios', parametros);
             } catch {
-                mostrarError(loginEmail, 'No se ha podido conectar con el servidor.');
-                loginEmail.focus();
+                errorLogin.textContent = 'No se ha podido conectar con el servidor. Comprueba que la API está en marcha (npm run api).';
                 return;
             }
 
-            const existe = usuariosGuardados.find(
-                (u) => u.email.toLowerCase() === loginEmail.value.trim().toLowerCase(),
-            );
-
-            if (!existe) {
-                mostrarError(loginEmail, 'No hay ninguna cuenta registrada con ese correo.');
-                loginEmail.focus();
+            // Si el servidor devuelve una lista vacía, el acceso falla
+            if (usuarios.length === 0) {
+                errorLogin.textContent = 'Usuario o correo incorrectos: no hay ninguna cuenta que coincida.';
                 return;
             }
 
-            window.location.href = 'comunidad.html';
+            guardarSesion(usuarios[0]);
+            actualizarCabecera();
+            formLogin.reset();
+            limpiar();
+            document.dispatchEvent(new CustomEvent('sesion-cambiada'));
         },
     );
 
@@ -291,6 +316,7 @@ if (formRegistro && formLogin) {
     const pass = formRegistro.querySelector('#reg-password');
     const pass2 = formRegistro.querySelector('#reg-password-repeat');
     const regShowPass = formRegistro.querySelector('#reg-show-password');
+    const grupoPassword = formRegistro.querySelector('#reg-password-group');
     const fecha = formRegistro.querySelector('#reg-fecha-nacimiento');
     const condiciones = formRegistro.querySelector('#reg-condiciones');
     const btnSubmit = formRegistro.querySelector('#reg-btn-submit');
@@ -308,22 +334,42 @@ if (formRegistro && formLogin) {
         pass2.type = tipo;
     });
 
+    // Al editar no se pide la contraseña (nunca se guardó); al dar de alta
+    // sí se valida, aunque tampoco se guarda
+    const entrarEdicion = () => {
+        grupoPassword.hidden = true;
+        pass.required = false;
+        pass2.required = false;
+        pass.value = '';
+        pass2.value = '';
+        btnSubmit.textContent = 'Guardar cambios';
+        btnCancelar.hidden = false;
+    };
+
     const salirEdicion = () => {
         idInput.value = '';
+        grupoPassword.hidden = false;
+        pass.required = true;
+        pass2.required = true;
         btnSubmit.textContent = 'Registrarse';
         btnCancelar.hidden = true;
     };
 
-    // Todos los listados ahora se recargan desde el servidor tras cada cambio
+    // Todos los listados ahora se recargan desde el servidor tras cada cambio.
+    // Sin sesión iniciada no se pueden editar ni borrar usuarios.
     async function cargarUsuarios() {
+        const haySesion = Boolean(leerSesion());
         try {
-            renderUsuarios(await obtenerTodos('usuarios'), listaUsuarios, contadorUsuarios);
+            renderUsuarios(await obtenerTodos('usuarios'), listaUsuarios, contadorUsuarios, haySesion);
             estadoUsuarios.textContent = '';
         } catch (error) {
-            renderUsuarios([], listaUsuarios, contadorUsuarios);
+            renderUsuarios([], listaUsuarios, contadorUsuarios, haySesion);
             estadoUsuarios.textContent = `${error.message}. Comprueba que la API está en marcha (npm run api).`;
         }
     }
+
+    // Al entrar o salir, los permisos de la vista cambian sin recargar
+    document.addEventListener('sesion-cambiada', cargarUsuarios);
 
     const limpiarRegistro = conectarFormulario(
         formRegistro,
@@ -382,6 +428,14 @@ if (formRegistro && formLogin) {
         const btn = e.target.closest('button[data-accion]');
         if (!btn) return;
 
+        // Defensa en el manejador: sin sesión no se edita ni se borra
+        // (los botones ya están ocultos, pero cualquiera podría lanzar el
+        // evento desde la consola)
+        if (!leerSesion()) {
+            estadoUsuarios.textContent = 'Inicia sesión para editar o borrar usuarios.';
+            return;
+        }
+
         const { accion, id } = btn.dataset;
         if (accion === 'editar') {
             let user;
@@ -403,8 +457,7 @@ if (formRegistro && formLogin) {
             email.value = user.email;
             fecha.value = user.fechaNacimiento;
             condiciones.checked = Boolean(user.condiciones);
-            btnSubmit.textContent = 'Guardar cambios';
-            btnCancelar.hidden = false;
+            entrarEdicion();
             usuario.focus();
         } else if (accion === 'borrar') {
             if (!window.confirm('¿Seguro que quieres borrar este usuario?')) return;

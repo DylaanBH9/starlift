@@ -581,7 +581,8 @@
     --stack-gap: var(--space-3);
   }
   .button[hidden],
-  form[hidden] {
+  form[hidden],
+  div[hidden] {
     display: none;
   }
   .auth-card,
