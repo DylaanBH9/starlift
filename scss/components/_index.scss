@@ -217,6 +217,11 @@ fieldset {
   display: none;
 }
 
+/* Texto cargado desde ayuda.txt: conserva los saltos de línea del fichero */
+.ayuda-texto {
+  white-space: pre-line;
+}
+
 .slot {
   display: flex;
   align-items: center;

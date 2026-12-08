@@ -87,9 +87,15 @@
             </form>
         </article>
 
-        <aside class="o-stack" aria-labelledby="titulo-mensajes">
+        <aside class="o-stack" aria-label="Ayuda e historial de mensajes">
+            <article class="card o-stack">
+                <h2>Ayuda rápida</h2>
+                <p id="ayuda-texto" class="ayuda-texto field__hint">Cargando ayuda…</p>
+            </article>
+
             <h2 id="titulo-mensajes">Mensajes enviados</h2>
             <p id="mensajes-count" class="feed-results__count">0 mensajes enviados</p>
+            <p id="mensajes-estado" class="form-error" role="alert" aria-live="polite"></p>
             <ul id="mensajes-list" class="o-stack" role="list"></ul>
         </aside>
     </section>

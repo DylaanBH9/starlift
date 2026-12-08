@@ -37,6 +37,18 @@ export function renderNavegacion(enlaces, contenedor, rutaActual) {
 
 function esEnlaceActivo(rutaActual, rutaNav){ return rutaNav === rutaActual}
 
+// Estado visible para el usuario mientras llega la respuesta ("Cargando…")
+// o cuando falla el servidor (el mensaje de error que lanza almacen.js)
+export function renderEstado(contenedor, mensaje) {
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+    const li = document.createElement('li');
+    li.className = 'card__meta';
+    li.textContent = mensaje;
+    contenedor.append(li);
+}
+
 export function renderListadoRutinas(rutinas, categorias, contenedor, template, contadorElemento) {
     if (!contenedor || !template) return;
 
@@ -44,6 +56,14 @@ export function renderListadoRutinas(rutinas, categorias, contenedor, template, 
 
     if (contadorElemento) {
         contadorElemento.textContent = `${rutinas.length} rutinas disponibles · Lista completa`;
+    }
+
+    if (rutinas.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'card__meta';
+        li.textContent = 'No hay rutinas que coincidan con tu búsqueda.';
+        contenedor.append(li);
+        return;
     }
 
     rutinas.forEach((rutina) => {
@@ -171,6 +191,14 @@ export function renderUsuarios(usuarios, contenedor, contador) {
     contenedor.replaceChildren();
     if (contador) contador.textContent = `${usuarios.length} usuarios registrados`;
 
+    if (usuarios.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'card__meta';
+        li.textContent = 'Todavía no hay usuarios registrados.';
+        contenedor.append(li);
+        return;
+    }
+
     usuarios.forEach((user) => {
         const li = document.createElement('li');
         const article = document.createElement('article');
@@ -212,6 +240,14 @@ export function renderMensajes(mensajes, contenedor, contador) {
     if (!contenedor) return;
     contenedor.replaceChildren();
     if (contador) contador.textContent = `${mensajes.length} mensajes enviados`;
+
+    if (mensajes.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'card__meta';
+        li.textContent = 'Todavía no hay mensajes enviados.';
+        contenedor.append(li);
+        return;
+    }
 
     mensajes.forEach((msg) => {
         const li = document.createElement('li');

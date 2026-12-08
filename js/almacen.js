@@ -1,35 +1,62 @@
-export function obtenerTodos(coleccion) {
-    return JSON.parse(localStorage.getItem(coleccion)) || [];
+const URL_API = 'http://localhost:3000';
+
+// Función auxiliar común: fetch NO lanza un error ante un 404 o un 500
+// (llegan como respuesta normal), así que el error lo lanzamos nosotros
+// comprobando respuesta.ok. Si no hay red, fetch sí lanza su propio error.
+async function pedir(url, opciones) {
+    const respuesta = await fetch(url, opciones);
+    if (!respuesta.ok) {
+        throw new Error(`Error ${respuesta.status} al pedir ${url}`);
+    }
+    return respuesta;
 }
 
-export function obtenerPorId(coleccion, id) {
-    return obtenerTodos(coleccion).find((item) => String(item.id) === String(id)) || null;
+// Las cinco funciones del hito 2, ahora asíncronas contra json-server.
+// obtenerTodos acepta un segundo parámetro opcional con los criterios de
+// búsqueda, filtro y ordenación que viajan en la URL (URLSearchParams).
+export async function obtenerTodos(coleccion, parametros) {
+    let url = `${URL_API}/${coleccion}`;
+    if (parametros) url += `?${parametros.toString()}`;
+    return (await pedir(url)).json();
 }
 
-export function crear(coleccion, dato) {
-    const lista = obtenerTodos(coleccion);
-    const nuevo = { ...dato, id: Date.now() };
-    lista.push(nuevo);
-    localStorage.setItem(coleccion, JSON.stringify(lista));
-    return nuevo;
+export async function obtenerPorId(coleccion, id) {
+    return (await pedir(`${URL_API}/${coleccion}/${id}`)).json();
 }
 
-export function actualizar(coleccion, id, dato) {
-    const lista = obtenerTodos(coleccion);
-    const indice = lista.findIndex((item) => String(item.id) === String(id));
-    if (indice === -1) return null;
-
-    lista[indice] = { ...lista[indice], ...dato, id: lista[indice].id };
-    localStorage.setItem(coleccion, JSON.stringify(lista));
-    return lista[indice];
+export async function crear(coleccion, dato) {
+    // No enviamos id: lo genera json-server
+    const respuesta = await pedir(`${URL_API}/${coleccion}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dato),
+    });
+    return respuesta.json();
 }
 
-export function borrar(coleccion, id) {
-    const lista = obtenerTodos(coleccion);
-    const nuevaLista = lista.filter((item) => String(item.id) !== String(id));
-    localStorage.setItem(coleccion, JSON.stringify(nuevaLista));
-    return nuevaLista.length < lista.length;
+export async function actualizar(coleccion, id, dato) {
+    // PATCH cambia solo los campos que enviamos (como hacía el hito 2);
+    // PUT habría sustituido el registro entero.
+    const respuesta = await pedir(`${URL_API}/${coleccion}/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dato),
+    });
+    return respuesta.json();
 }
+
+export async function borrar(coleccion, id) {
+    await pedir(`${URL_API}/${coleccion}/${id}`, { method: 'DELETE' });
+    return true;
+}
+
+// Además de JSON, cargamos texto plano del propio proyecto (ayuda.txt),
+// que se lee con response.text() en lugar de response.json()
+export async function obtenerTexto(ruta) {
+    return (await pedir(ruta)).text();
+}
+
+// --- Cookies (se quedan como en el hito 2) ---
 
 export function guardarCookie(nombre, valor, dias = 30) {
     const msPorDia = 24 * 60 * 60 * 1000;

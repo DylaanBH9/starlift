@@ -1,0 +1,21 @@
+AYUDA RÁPIDA DE STARLIFT
+
+1. Explorar rutinas
+   Entra en "Comunidad" para ver todas las rutinas publicadas.
+   Puedes filtrarlas por tipo de entrenamiento y nivel, y buscar texto libre.
+
+2. Ver una rutina completa
+   Pulsa "Ver ficha completa" en cualquier tarjeta para abrir su detalle:
+   ejercicios, series, repeticiones, descansos y notas técnicas.
+
+3. Crear una cuenta
+   Ve a "Acceso y Registro" y elige la pestaña "Registrarse".
+   Las contraseñas no se guardan: solo sirven para validar el formulario.
+
+4. Contactar con soporte
+   En "Soporte y Contacto" puedes reportar errores o proponer mejoras.
+   Si marcas "Prefiero que me llaméis", el teléfono pasa a ser obligatorio.
+
+5. Problemas con la carga de datos
+   Si ves un aviso de error, comprueba que la API está en marcha:
+   abre una terminal en la carpeta del proyecto y ejecuta "npm run api".

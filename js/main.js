@@ -1,10 +1,21 @@
-import { categorias, rutinas, enlacesNavegacion } from './datos.js';
+// Los enlaces del menú lateral antes vivían en datos.js. Ahora los datos de
+// la app vienen del servidor (json-server), así que este listado estático de
+// la interfaz se queda aquí, junto a quien lo usa.
+const enlacesNavegacion = [
+    { texto: 'Inicio', href: '' },
+    { texto: 'Explorar', href: 'comunidad.html' },
+    { texto: 'Crear Rutina', href: 'crear-rutina.html' },
+    { texto: 'Biblioteca', href: 'biblioteca.html' },
+    { texto: 'Mi Perfil', href: '' },
+];
+
 import {
     obtenerTodos,
     obtenerPorId,
     crear,
     actualizar,
     borrar,
+    obtenerTexto,
     guardarCookie,
     leerCookie,
 } from './almacen.js';
@@ -25,6 +36,7 @@ import {
     renderNavegacion,
     renderListadoRutinas,
     renderDetalleRutina,
+    renderEstado,
     mostrarError,
     renderUsuarios,
     renderMensajes,
@@ -35,39 +47,103 @@ const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
 renderNavegacion(enlacesNavegacion, contenedorNav, rutaActual);
 marcarNavegacionActiva();
 
-// HITO 1
+// HITO 1 + 3 · Listado de rutinas de la comunidad (ahora llega del servidor)
+
 const contenedorListado = document.querySelector('#rutinas-list');
 const templateTarjeta = document.querySelector('#rutina-card-template');
 const contadorListado = document.querySelector('#rutinas-count');
+const selectCategoria = document.querySelector('#workout-type');
+
+// Mientras llegan los datos guardamos aquí lo último cargado para poder
+// re-renderizar al cambiar el filtro sin repetir la petición.
+let categoriasCargadas = [];
+let rutinasCargadas = [];
 
 function filtrarRutinasCategoria(lista, categoriaId) {
     if (!categoriaId) return lista;
     return lista.filter((rutina) => rutina.categoriaId === categoriaId);
 }
 
-const selectCategoria = document.querySelector('#workout-type');
+async function cargarRutinas() {
+    renderEstado(contenedorListado, 'Cargando rutinas…');
+
+    try {
+        const [categorias, rutinas] = await Promise.all([
+            obtenerTodos('categorias'),
+            obtenerTodos('rutinas'),
+        ]);
+        categoriasCargadas = categorias;
+        rutinasCargadas = rutinas;
+
+        renderListadoRutinas(
+            filtrarRutinasCategoria(rutinasCargadas, selectCategoria ? selectCategoria.value : ''),
+            categoriasCargadas,
+            contenedorListado,
+            templateTarjeta,
+            contadorListado,
+        );
+    } catch (error) {
+        renderEstado(contenedorListado, `${error.message}. Comprueba que la API está en marcha (npm run api).`);
+    }
+}
 
 if (contenedorListado && templateTarjeta) {
-    renderListadoRutinas(rutinas, categorias, contenedorListado, templateTarjeta, contadorListado);
+    cargarRutinas();
 
     if (selectCategoria) {
         selectCategoria.addEventListener('change', () => {
-            const filtradas = filtrarRutinasCategoria(rutinas, selectCategoria.value);
-            renderListadoRutinas(filtradas, categorias, contenedorListado, templateTarjeta, contadorListado);
+            renderListadoRutinas(
+                filtrarRutinasCategoria(rutinasCargadas, selectCategoria.value),
+                categoriasCargadas,
+                contenedorListado,
+                templateTarjeta,
+                contadorListado,
+            );
         });
     }
 }
 
+// HITO 1 + 3 · Detalle de rutina: se pide al servidor solo la rutina pedida
+
 const contenedorDetalle = document.querySelector('#detalle-rutina');
 
 if (contenedorDetalle) {
-    const params = new URLSearchParams(window.location.search);
-    const idBuscado = Number(params.get('id')) || rutinas[0].id;
-    const rutinaEncontrada = rutinas.find((item) => item.id === idBuscado);
-    renderDetalleRutina(rutinaEncontrada, categorias, rutinas);
+    (async () => {
+        const params = new URLSearchParams(window.location.search);
+        const idBuscado = Number(params.get('id'));
+
+        try {
+            const categorias = await obtenerTodos('categorias');
+
+            let rutina = null;
+            if (idBuscado) {
+                rutina = await obtenerPorId('rutinas', idBuscado);
+            } else {
+                const todas = await obtenerTodos('rutinas');
+                rutina = todas[0] || null;
+            }
+
+            let hermanas = [];
+            if (rutina) {
+                // Las "rutinas hermanas" se las pedimos al servidor filtrando
+                // por categoría, y descartamos la propia en el navegador
+                const filtroCategoria = new URLSearchParams({ categoriaId: rutina.categoriaId });
+                hermanas = (await obtenerTodos('rutinas', filtroCategoria))
+                    .filter((item) => item.id !== rutina.id);
+            }
+
+            renderDetalleRutina(rutina, categorias, hermanas);
+        } catch {
+            renderDetalleRutina(null, [], []);
+            document.querySelector('#detalle-titulo').textContent = 'Error de conexión';
+            document.querySelector('#detalle-descripcion').textContent =
+                'No se ha podido cargar la rutina. Comprueba que la API está en marcha (npm run api).';
+        }
+    })();
 }
 
-// HITO 2
+// HITO 2 · Conexión genérica de formularios (sin cambios: la asincronía
+// vive en los manejadores que se pasan como onValido, que ahora son async)
 
 function conectarFormulario(form, camposYReglas, onValido) {
     const campos = camposYReglas.map(([campo]) => campo);
@@ -121,6 +197,8 @@ function conectarFormulario(form, camposYReglas, onValido) {
     return limpiarEstado;
 }
 
+// HITO 2 + 3 · Acceso, registro y gestión de usuarios (login.html)
+
 const formRegistro = document.querySelector('#form-registro');
 const formLogin = document.querySelector('#form-login');
 
@@ -171,8 +249,16 @@ if (formRegistro && formLogin) {
             [loginEmail, (c) => validarEmail(c.value, { required: c.required })],
             [loginPass, (c) => validarPassword(c.value, { required: c.required, minLength: c.minLength })],
         ],
-        () => {
-            const usuariosGuardados = obtenerTodos('usuarios');
+        async () => {
+            let usuariosGuardados;
+            try {
+                usuariosGuardados = await obtenerTodos('usuarios');
+            } catch {
+                mostrarError(loginEmail, 'No se ha podido conectar con el servidor.');
+                loginEmail.focus();
+                return;
+            }
+
             const existe = usuariosGuardados.find(
                 (u) => u.email.toLowerCase() === loginEmail.value.trim().toLowerCase(),
             );
@@ -197,8 +283,10 @@ if (formRegistro && formLogin) {
     const condiciones = formRegistro.querySelector('#reg-condiciones');
     const btnSubmit = formRegistro.querySelector('#reg-btn-submit');
     const btnCancelar = formRegistro.querySelector('#reg-btn-cancelar');
+    const errorRegistro = formRegistro.querySelector('#error-reg-form');
     const listaUsuarios = document.querySelector('#usuarios-list');
     const contadorUsuarios = document.querySelector('#usuarios-count');
+    const estadoUsuarios = document.querySelector('#usuarios-estado');
 
     fecha.max = new Date().toISOString().split('T')[0];
 
@@ -214,6 +302,17 @@ if (formRegistro && formLogin) {
         btnCancelar.hidden = true;
     };
 
+    // Todos los listados ahora se recargan desde el servidor tras cada cambio
+    async function cargarUsuarios() {
+        try {
+            renderUsuarios(await obtenerTodos('usuarios'), listaUsuarios, contadorUsuarios);
+            estadoUsuarios.textContent = '';
+        } catch (error) {
+            renderUsuarios([], listaUsuarios, contadorUsuarios);
+            estadoUsuarios.textContent = `${error.message}. Comprueba que la API está en marcha (npm run api).`;
+        }
+    }
+
     const limpiarRegistro = conectarFormulario(
         formRegistro,
         [
@@ -224,7 +323,7 @@ if (formRegistro && formLogin) {
             [fecha, (c) => validarFechaNacimiento(c.value, { required: c.required, min: c.min, max: c.max })],
             [condiciones, (c) => validarCondiciones(c.checked, { required: c.required })],
         ],
-        (limpiar) => {
+        async (limpiar) => {
             // No guardamos pass ni pass2 por seguridad
             const datos = {
                 usuario: usuario.value.trim(),
@@ -233,15 +332,23 @@ if (formRegistro && formLogin) {
                 condiciones: Boolean(condiciones.checked),
             };
 
-            if (idInput.value) actualizar('usuarios', idInput.value, datos);
-            else crear('usuarios', datos);
+            try {
+                if (idInput.value) await actualizar('usuarios', idInput.value, datos);
+                else await crear('usuarios', datos);
+            } catch (error) {
+                // Si falla el guardado se conserva lo escrito y se avisa
+                errorRegistro.textContent = `No se ha podido guardar el usuario: ${error.message}`;
+                return;
+            }
 
+            // El formulario se vacía y la vista se actualiza SOLO si ha ido bien
+            errorRegistro.textContent = '';
             formRegistro.reset();
             pass.type = 'password';
             pass2.type = 'password';
             limpiar();
             salirEdicion();
-            renderUsuarios(obtenerTodos('usuarios'), listaUsuarios, contadorUsuarios);
+            await cargarUsuarios();
         },
     );
 
@@ -259,14 +366,19 @@ if (formRegistro && formLogin) {
         salirEdicion();
     });
 
-    listaUsuarios.addEventListener('click', (e) => {
+    listaUsuarios.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-accion]');
         if (!btn) return;
 
         const { accion, id } = btn.dataset;
         if (accion === 'editar') {
-            const user = obtenerPorId('usuarios', id);
-            if (!user) return;
+            let user;
+            try {
+                user = await obtenerPorId('usuarios', id);
+            } catch (error) {
+                estadoUsuarios.textContent = `${error.message}. Comprueba que la API está en marcha (npm run api).`;
+                return;
+            }
 
             // Cambia automáticamente a la pestaña de Registro para editar el perfil
             const radioRegistro = document.querySelector('input[name="auth-mode"][value="register"]');
@@ -284,18 +396,25 @@ if (formRegistro && formLogin) {
             usuario.focus();
         } else if (accion === 'borrar') {
             if (!window.confirm('¿Seguro que quieres borrar este usuario?')) return;
-            borrar('usuarios', id);
+            try {
+                await borrar('usuarios', id);
+            } catch (error) {
+                estadoUsuarios.textContent = `No se ha podido borrar el usuario: ${error.message}`;
+                return;
+            }
             if (idInput.value === id) {
                 formRegistro.reset();
                 limpiarRegistro();
                 salirEdicion();
             }
-            renderUsuarios(obtenerTodos('usuarios'), listaUsuarios, contadorUsuarios);
+            await cargarUsuarios();
         }
     });
 
-    renderUsuarios(obtenerTodos('usuarios'), listaUsuarios, contadorUsuarios);
+    cargarUsuarios();
 }
+
+// HITO 2 + 3 · Soporte y contacto (contacto.html)
 
 const formContacto = document.querySelector('#form-contacto');
 
@@ -309,6 +428,8 @@ if (formContacto) {
     const contadorChars = formContacto.querySelector('#contacto-contador');
     const listaMensajes = document.querySelector('#mensajes-list');
     const contadorMensajes = document.querySelector('#mensajes-count');
+    const estadoMensajes = document.querySelector('#mensajes-estado');
+    const ayudaTexto = document.querySelector('#ayuda-texto');
 
     const actualizarContador = () => {
         contadorChars.textContent = `${mensaje.value.length} / ${mensaje.maxLength} caracteres (mínimo ${mensaje.minLength})`;
@@ -321,6 +442,30 @@ if (formContacto) {
     }
     actualizarContador();
 
+    async function cargarMensajes() {
+        try {
+            renderMensajes(await obtenerTodos('mensajes'), listaMensajes, contadorMensajes);
+            estadoMensajes.textContent = '';
+        } catch (error) {
+            renderMensajes([], listaMensajes, contadorMensajes);
+            estadoMensajes.textContent = `${error.message}. Comprueba que la API está en marcha (npm run api).`;
+        }
+    }
+
+    // Además del JSON de la API, cargamos un fichero de texto del proyecto
+    // (ayuda.txt) y lo mostramos tal cual, con response.text()
+    async function cargarAyuda() {
+        if (!ayudaTexto) return;
+        try {
+            ayudaTexto.textContent = await obtenerTexto('ayuda.txt');
+        } catch {
+            ayudaTexto.textContent = 'No se ha podido cargar la ayuda.';
+        }
+    }
+
+    cargarMensajes();
+    cargarAyuda();
+
     conectarFormulario(
         formContacto,
         [
@@ -330,7 +475,7 @@ if (formContacto) {
             [motivo, (c) => validarMotivo(c.value, { required: c.required })],
             [mensaje, (c) => validarMensaje(c.value, { required: c.required, minLength: c.minLength, maxLength: c.maxLength })],
         ],
-        (limpiar) => {
+        async (limpiar) => {
             const dato = {
                 nombre: nombre.value.trim(),
                 email: email.value.trim(),
@@ -342,14 +487,22 @@ if (formContacto) {
                 fechaEnvio: new Date().toISOString().split('T')[0],
             };
 
-            crear('mensajes', dato);
+            try {
+                await crear('mensajes', dato);
+            } catch (error) {
+                // Si falla, se conserva lo escrito y se avisa al usuario
+                estadoMensajes.textContent = `No se ha podido enviar el mensaje: ${error.message}`;
+                return;
+            }
+
+            estadoMensajes.textContent = '';
             guardarCookie('starlift_contacto', { nombre: dato.nombre, email: dato.email }, 30);
 
             formContacto.reset();
             telefono.required = false;
             limpiar();
             actualizarContador();
-            renderMensajes(obtenerTodos('mensajes'), listaMensajes, contadorMensajes);
+            await cargarMensajes();
         },
     );
 
@@ -363,13 +516,17 @@ if (formContacto) {
         }
     });
 
-    listaMensajes.addEventListener('click', (e) => {
+    listaMensajes.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-accion="borrar"]');
         if (!btn) return;
         if (!window.confirm('¿Seguro que quieres borrar este mensaje?')) return;
-        borrar('mensajes', btn.dataset.id);
-        renderMensajes(obtenerTodos('mensajes'), listaMensajes, contadorMensajes);
-    });
 
-    renderMensajes(obtenerTodos('mensajes'), listaMensajes, contadorMensajes);
+        try {
+            await borrar('mensajes', btn.dataset.id);
+        } catch (error) {
+            estadoMensajes.textContent = `No se ha podido borrar el mensaje: ${error.message}`;
+            return;
+        }
+        await cargarMensajes();
+    });
 }
