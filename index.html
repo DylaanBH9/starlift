@@ -7,60 +7,64 @@
     <title>Starlift · Entrena sin dudas</title>
     <meta name="description" content="Crea, comparte y puntúa rutinas. Cuida tu técnica con las notas de tus compañeros.">
     <link rel="stylesheet" href="css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <script type="module" src="js/main.js"></script>
 </head>
 <body>
-
+<a class="u-skip-link" href="#contenido">Saltar al contenido</a>
 <header class="header o-container">
     <a href="index.html" class="header__logo">STARLIFT</a>
 
     <nav class="main-nav" aria-label="Principal">
-        <ul class="main-nav__list o-cluster" role="list">
+        <ul class="main-nav__list o-cluster">
             <li><a href="contacto.html" class="main-nav__link">Contacto</a></li>
             <li><a href="#caracteristicas" class="main-nav__link">Características</a></li>
             <li><a href="comunidad.html" class="main-nav__link">Comunidades</a></li>
         </ul>
     </nav>
 
-    <menu class="header__actions o-cluster" role="list">
+    <menu class="header__actions o-cluster">
         <li id="session-slot" class="o-cluster"></li>
+        <li><a href="login.html" class="button">Registrarse</a></li>
     </menu>
 </header>
 
-<main class="main o-container o-stack">
-    <section class="hero" aria-labelledby="hero-heading">
-        <article class="hero__content o-stack">
+<main id="contenido" class="main o-container o-stack">
+    <div class="hero">
+        <div class="hero__content o-stack">
             <p class="hero__eyebrow">ENTRENA · COMPARTE · PROGRESA</p>
-            <h1 class="hero__title" id="hero-heading">Entrena sin dudas. Respaldado por tu comunidad</h1>
+            <h1 class="hero__title">Entrena sin dudas. Respaldado por tu comunidad</h1>
             <p class="hero__description">
                 Crea, comparte y puntúa rutinas. Cuida tu técnica con las notas de tus compañeros y sigue tu entrenamiento sin perder el ritmo.
             </p>
-            <menu class="hero__actions o-stack" role="list">
+            <menu class="hero__actions o-stack">
                 <li><a href="login.html" class="button button--block">Empieza gratis</a></li>
                 <li><a href="login.html" class="button button--secondary button--block">Iniciar sesión</a></li>
             </menu>
-        </article>
+        </div>
 
-        <aside class="tracker-preview o-stack" aria-label="Vista previa del modo tracker">
-            <header class="tracker-preview__header">
-                <p class="tracker-preview__label">VISTA PREVIA · MODO TRACKER</p>
-                <p class="tracker-preview__step">Ejercicio 1 de 3</p>
-                <h2 class="tracker-preview__title">Press de Banca Plano</h2>
+        <aside class="card card--preview o-stack" aria-label="Vista previa del modo tracker">
+            <header class="card__header">
+                <p class="card__eyebrow">VISTA PREVIA · MODO TRACKER</p>
+                <p class="note">Ejercicio 1 de 3</p>
+                <h2 class="card__title card__title--preview">Press de Banca Plano</h2>
             </header>
 
-            <details class="tracker-preview__note" open>
-                <summary class="tracker-preview__toggle">Nota técnica</summary>
-                <p class="tracker-preview__note-text">
+            <details class="card__note" open>
+                <summary class="card__note-toggle">Nota técnica</summary>
+                <p class="card__note-text">
                     Espalda bien apoyada en el banco. Controla la fase excéntrica en 2 segundos.
                 </p>
             </details>
 
-            <footer class="tracker-preview__footer">
-                <p class="tracker-preview__sets">Serie 1 de 4 · 8–10 reps · 80 kg</p>
-                <p class="tracker-preview__caption">La técnica, siempre junto al ejercicio.</p>
+            <footer class="card__preview-footer">
+                <p class="card__sets">Serie 1 de 4 · 8–10 reps · 80 kg</p>
+                <p class="card__caption">La técnica, siempre junto al ejercicio.</p>
             </footer>
         </aside>
-    </section>
+    </div>
 
     <section class="routines o-stack" id="comunidades" aria-labelledby="routines-heading">
         <header class="routines__header">
@@ -70,7 +74,7 @@
             </p>
         </header>
 
-        <ul class="o-grid" role="list">
+        <ul class="o-grid">
             <li>
                 <article class="card">
                     <h3 class="card__title">Pecho y tríceps (Push Day)</h3>
@@ -107,21 +111,21 @@
         </ul>
     </section>
 
-    <section class="highlight" id="caracteristicas" aria-labelledby="highlight-heading">
-        <article class="highlight__card o-stack">
-            <h2 class="highlight__title" id="highlight-heading">Deja de dudar en cada repetición</h2>
-            <p class="highlight__text">
+    <div class="highlight" id="caracteristicas">
+        <article class="card card--highlight o-stack">
+            <h2 class="card__title card__title--highlight">Deja de dudar en cada repetición</h2>
+            <p class="card__text">
                 El Tracker muestra el ejercicio actual con los consejos, técnicas y notas clave del creador fijados arriba. Sigue tus entrenamientos sin perder el ritmo, sin audios eternos ni pausas para recordar cómo se hacía.
             </p>
         </article>
-    </section>
+    </div>
 </main>
 
 <footer class="footer o-container">
     <nav class="footer-nav" aria-label="Legal">
-        <ul class="footer-nav__list o-cluster" role="list">
-            <li><a href="#" class="footer-nav__link">Privacidad</a></li>
-            <li><a href="#" class="footer-nav__link">Términos</a></li>
+        <ul class="footer-nav__list o-cluster">
+            <li><a href="contacto.html" class="footer-nav__link">Privacidad</a></li>
+            <li><a href="contacto.html" class="footer-nav__link">Términos</a></li>
             <li><a href="contacto.html" class="footer-nav__link">Contacto</a></li>
         </ul>
     </nav>

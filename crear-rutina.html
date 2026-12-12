@@ -7,48 +7,53 @@
     <title>Crear rutina · Starlift</title>
     <meta name="description" content="Diseña tu entrenamiento, define series, repeticiones y notas técnicas.">
     <link rel="stylesheet" href="css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <script type="module" src="js/main.js"></script>
 </head>
 <body>
-
+<a class="u-skip-link" href="#contenido">Saltar al contenido</a>
 <header class="header o-container">
     <a href="index.html" class="header__logo">STARLIFT</a>
 
-    <menu class="header__user o-cluster" role="list">
+    <menu class="header__user o-cluster">
         <li>
             <button type="button" class="icon-button" aria-label="Notificaciones">
-                <span aria-hidden="true">🔔</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
             </button>
         </li>
         <li id="session-slot" class="o-cluster"></li>
+        <li><a href="login.html" class="button">Registrarse</a></li>
     </menu>
 </header>
 
-<main class="app-shell o-container">
-    <aside class="sidebar o-stack" aria-label="Menú de aplicación">
-        <nav class="side-nav" aria-label="Secciones principales">
-            <ul class="side-nav__list o-stack" role="list">
-                <li><a href="comunidad.html" class="button button--secondary button--block">Inicio</a></li>
-                <li><a href="comunidad.html" class="button button--secondary button--block">Explorar</a></li>
-                <li><a href="crear-rutina.html" class="button button--block" aria-current="page">Crear Rutina</a></li>
-                <li><a href="biblioteca.html" class="button button--secondary button--block">Biblioteca</a></li>
-                <li><a href="biblioteca.html" class="button button--secondary button--block">Mi Perfil</a></li>
-            </ul>
-        </nav>
-        <p class="sidebar__context">Comunidad</p>
-    </aside>
+<main id="contenido" class="shell o-container">
+    <section class="shell__main o-stack" aria-labelledby="create-heading">
+            <nav class="top-nav" aria-label="Aplicación">
+                <ul class="top-nav__list o-cluster">
+                    <li><a href="index.html" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
+                    <li><a href="comunidad.html" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
+                    <li><a href="crear-rutina.html" class="icon-button icon-button--link icon-button--active" title="Crear Rutina" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                    <li><a href="biblioteca.html" class="icon-button icon-button--link" title="Biblioteca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                    <li><a href="login.html" class="icon-button icon-button--link" title="Mi Perfil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span class="visually-hidden">Mi Perfil</span></a></li>
+                </ul>
+            </nav>
 
-    <section class="app-shell__main o-stack" aria-labelledby="create-heading">
         <header class="page-header">
             <h1 id="create-heading">Crear rutina</h1>
             <p class="page-header__subtitle">Diseña tu entrenamiento y guárdalo en tu biblioteca.</p>
         </header>
 
-        <form action="biblioteca.html" method="get" class="detail-layout">
-            <section class="detail-layout__primary o-stack" aria-label="Datos y ejercicios de la rutina">
-                <fieldset class="card o-stack">
+        <form action="biblioteca.html" method="get" class="split">
+            <section class="split__primary o-stack" aria-label="Datos y ejercicios de la rutina">
+                <fieldset class="card card__fieldset">
                     <legend class="card__title">Información de la rutina</legend>
 
+                    <div class="o-stack card__fieldset-body">
                     <p class="field">
                         <label class="field__label" for="routine-name">Nombre de la rutina</label>
                         <input class="input" type="text" id="routine-name" name="name" value="PECHO &amp; TRÍCEPS (Fuerza y Volumen)" required>
@@ -62,7 +67,7 @@
                     <section class="o-grid" aria-label="Clasificación de la rutina">
                         <p class="field">
                             <label class="field__label" for="routine-type">Tipo de entrenamiento</label>
-                            <select class="input" id="routine-type" name="type">
+                            <select class="input input--select" id="routine-type" name="type">
                                 <option value="push" selected>Push Day</option>
                                 <option value="pull">Pull Day</option>
                                 <option value="legs">Leg Day</option>
@@ -71,7 +76,7 @@
 
                         <p class="field">
                             <label class="field__label" for="routine-level">Nivel</label>
-                            <select class="input" id="routine-level" name="level">
+                            <select class="input input--select" id="routine-level" name="level">
                                 <option value="principiante">Principiante</option>
                                 <option value="intermedio" selected>Intermedio</option>
                                 <option value="avanzado">Avanzado</option>
@@ -83,16 +88,17 @@
                             <input class="input" type="text" id="routine-duration" name="duration" value="45 min">
                         </p>
                     </section>
+                    </div>
                 </fieldset>
 
                 <section class="o-stack" aria-labelledby="builder-exercises">
                     <header>
                         <h2 id="builder-exercises">Ejercicios</h2>
-                        <p class="field__hint">Define las series, repeticiones y el descanso. Usa Subir y Bajar para cambiar el orden.</p>
+                        <p class="note">Define las series, repeticiones y el descanso. Usa Subir y Bajar para cambiar el orden.</p>
                     </header>
 
                     <article class="card o-stack">
-                        <h3>1. Press de Banca Plano</h3>
+                        <h3 class="card__exercise-name">1. Press de Banca Plano</h3>
                         <section class="o-grid" aria-label="Parámetros ejercicio 1">
                             <p class="field">
                                 <label class="field__label" for="ex1-sets">Series</label>
@@ -111,14 +117,14 @@
                             <label class="field__label" for="ex1-note">Nota técnica</label>
                             <input class="input" type="text" id="ex1-note" name="ex1_note" value="Mantén las escápulas retraídas durante el press.">
                         </p>
-                        <menu class="o-cluster" role="list">
+                        <menu class="o-cluster">
                             <li><button type="button" class="button button--secondary">↓ Bajar</button></li>
                             <li><button type="button" class="button button--danger">Quitar ejercicio</button></li>
                         </menu>
                     </article>
 
                     <article class="card o-stack">
-                        <h3>2. Press inclinado con Mancuerna</h3>
+                        <h3 class="card__exercise-name">2. Press inclinado con Mancuerna</h3>
                         <section class="o-grid" aria-label="Parámetros ejercicio 2">
                             <p class="field">
                                 <label class="field__label" for="ex2-sets">Series</label>
@@ -137,7 +143,7 @@
                             <label class="field__label" for="ex2-note">Nota técnica</label>
                             <input class="input" type="text" id="ex2-note" name="ex2_note" placeholder="Sin nota técnica">
                         </p>
-                        <menu class="o-cluster" role="list">
+                        <menu class="o-cluster">
                             <li><button type="button" class="button button--secondary">↑ Subir</button></li>
                             <li><button type="button" class="button button--secondary">↓ Bajar</button></li>
                             <li><button type="button" class="button button--danger">Quitar ejercicio</button></li>
@@ -145,7 +151,7 @@
                     </article>
 
                     <article class="card o-stack">
-                        <h3>3. Fondos en Paralelas</h3>
+                        <h3 class="card__exercise-name">3. Fondos en Paralelas</h3>
                         <section class="o-grid" aria-label="Parámetros ejercicio 3">
                             <p class="field">
                                 <label class="field__label" for="ex3-sets">Series</label>
@@ -164,7 +170,7 @@
                             <label class="field__label" for="ex3-note">Nota técnica</label>
                             <input class="input" type="text" id="ex3-note" name="ex3_note" placeholder="Sin nota técnica">
                         </p>
-                        <menu class="o-cluster" role="list">
+                        <menu class="o-cluster">
                             <li><button type="button" class="button button--secondary">↑ Subir</button></li>
                             <li><button type="button" class="button button--danger">Quitar ejercicio</button></li>
                         </menu>
@@ -174,9 +180,9 @@
                 </section>
             </section>
 
-            <aside class="summary-card o-stack" aria-labelledby="save-summary-heading">
+            <aside class="card o-stack" aria-labelledby="save-summary-heading">
                 <h2 id="save-summary-heading">Resumen y guardado</h2>
-                <p class="summary-card__stats">3 ejercicios · 10 series · 45 min</p>
+                <p class="card__stats">3 ejercicios · 10 series · 45 min</p>
 
                 <fieldset class="o-stack">
                     <legend class="field__label">Visibilidad</legend>
@@ -184,21 +190,21 @@
                         <input class="slot__input" type="radio" name="visibility" value="public" checked>
                         Pública · Seleccionado
                     </label>
-                    <label class="choice">
-                        <input class="choice__control" type="radio" name="visibility" value="private">
+                    <label class="slot">
+                        <input class="slot__input" type="radio" name="visibility" value="private">
                         Privada · Solo tú
                     </label>
                 </fieldset>
 
-                <p class="field__hint">Al guardar como pública, la comunidad podrá ver esta rutina. Elige Privada si no quieres compartirla.</p>
+                <p class="note">Al guardar como pública, la comunidad podrá ver esta rutina. Elige Privada si no quieres compartirla.</p>
 
-                <menu class="o-stack" role="list">
+                <menu class="o-stack">
                     <li><button type="submit" class="button button--block">Guardar rutina</button></li>
                     <li><button type="button" class="button button--secondary button--block">Guardar borrador</button></li>
                     <li><a href="biblioteca.html" class="button button--secondary button--block">Cancelar</a></li>
                 </menu>
 
-                <p class="field__hint">Tu rutina se guardará en Biblioteca. Podrás editarla cuando quieras.</p>
+                <p class="note">Tu rutina se guardará en Biblioteca. Podrás editarla cuando quieras.</p>
             </aside>
         </form>
     </section>

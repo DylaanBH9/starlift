@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Componentes · Starlift</title>
+    <meta name="description" content="Muestrario de componentes de StarLift en modo claro y oscuro.">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<a class="u-skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="header o-container">
+    <a href="index.html" class="header__logo">STARLIFT</a>
+    <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list o-cluster">
+            <li><a href="comunidad.html" class="main-nav__link">Comunidad</a></li>
+            <li><a href="biblioteca.html" class="main-nav__link">Biblioteca</a></li>
+            <li><a href="tracker.html" class="main-nav__link main-nav__link--muted">Gym Tracker</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="contenido" class="main o-container o-stack">
+    <header class="page-header">
+        <h1>Componentes de StarLift</h1>
+        <p class="page-header__subtitle">Muestras en modo claro y en modo oscuro, con el HTML y las clases reales de las pantallas.</p>
+    </header>
+
+    <div class="showcase">
+        <section class="showcase__panel showcase__panel--light o-stack" aria-labelledby="modo-claro">
+            <h2 id="modo-claro">Modo claro</h2>
+
+            <section class="o-stack" aria-labelledby="claro-botones">
+                <h3 id="claro-botones">Botones</h3>
+                <p>
+                    <button type="button" class="button">Empezar Tracker</button>
+                    <button type="button" class="button button--secondary">Guardar en Biblioteca</button>
+                    <button type="button" class="button button--danger">Quitar de Biblioteca</button>
+                    <button type="button" class="button" disabled>Series no disponibles</button>
+                </p>
+                <p><a href="tracker.html" class="button button--block">Marcar serie como completada</a></p>
+            </section>
+
+            <section class="o-stack" aria-labelledby="claro-formularios">
+                <h3 id="claro-formularios">Formularios</h3>
+                <p class="field">
+                    <label class="field__label" for="demo-nombre-claro">Nombre de la rutina</label>
+                    <input class="input" type="text" id="demo-nombre-claro" name="demo-nombre-claro" placeholder="Pecho y tríceps" aria-describedby="demo-error-claro">
+                    <small id="demo-error-claro" class="field__hint">La rutina guardada se muestra en tu biblioteca.</small>
+                </p>
+                <p class="field">
+                    <label class="field__label" for="demo-nota-claro">Nota técnica</label>
+                    <input class="input" type="text" id="demo-nota-claro" name="demo-nota-claro" placeholder="Espalda apoyada en el banco" required aria-describedby="demo-error-nota-claro">
+                    <small id="demo-error-nota-claro" class="form-error">Escribe al menos 20 caracteres.</small>
+                </p>
+                <label class="choice" for="demo-visible-claro">
+                    <input class="choice__control" type="checkbox" id="demo-visible-claro" name="demo-visible-claro" checked>
+                    Rutina pública
+                </label>
+                <label class="slot" for="demo-slot-claro">
+                    <input class="slot__input" type="radio" id="demo-slot-claro" name="demo-slot-claro">
+                    Seleccionar para el Tracker
+                </label>
+
+                <fieldset class="mode-toggle">
+                    <legend class="visually-hidden">Modo de acceso</legend>
+                    <label class="slot slot--mode">
+                        <input class="slot__input slot__input--hidden" type="radio" name="demo-mode-claro" value="login" checked>
+                        Iniciar sesión
+                    </label>
+                    <label class="slot slot--mode">
+                        <input class="slot__input slot__input--hidden" type="radio" name="demo-mode-claro" value="register">
+                        Registrarse
+                    </label>
+
+                    <label class="slot slot--mode">
+                        <input class="slot__input slot__input--hidden" type="radio" name="demo-mode-claro" value="disabled" disabled>
+                        No disponible
+                    </label>
+                </fieldset>
+            <p class="field field--error">
+                    <label class="field__label" for="demo-correo-error-claro">Correo de contacto</label>
+                    <input class="input input--error" type="email" id="demo-correo-error-claro" name="demo-correo-error-claro" value="kevin" required aria-describedby="demo-error-msg-claro" aria-invalid="true">
+                    <small id="demo-error-msg-claro" class="form-error" aria-live="polite">Introduce un correo válido, por ejemplo kevin@starlift.es.</small>
+                </p>
+                <p class="field">
+                    <label class="field__label" for="demo-disabled-claro">Duración estimada</label>
+                    <input class="input" type="text" id="demo-disabled-claro" name="demo-disabled-claro" value="45 min" disabled>
+                </p>
+                <label class="choice" for="demo-check-disabled-claro">
+                    <input class="choice__control" type="checkbox" id="demo-check-disabled-claro" name="demo-check-disabled-claro" disabled>
+                    Pública (no disponible)
+                </label>
+                <label class="slot" for="demo-slot-disabled-claro">
+                    <input class="slot__input" type="radio" id="demo-slot-disabled-claro" name="demo-slot-disabled-claro" disabled>
+                    Privada (no disponible)
+                </label>
+            </section>
+
+            
+                <section class="o-stack" aria-labelledby="claro-tarjetas">
+                <h3 id="claro-tarjetas">Tarjetas y nota técnica</h3>
+                <article class="card o-stack">
+                    <p class="card__tag">Push Day · Intermedio</p>
+                    <h4 class="card__title">Pecho y tríceps (Fuerza y Volumen)</h4>
+                    <p class="card__author">Creada por Kevin · Actualizada hace 3 días</p>
+                    <ol class="card__list">
+                        <li>Press de banca plano</li>
+                        <li>Press inclinado con mancuerna</li>
+                        <li>Fondos en paralelas</li>
+                    </ol>
+                    <p class="card__meta">3 ejercicios · 10 series · 45 min</p>
+                    <footer class="card__footer">
+                        <a href="detalle-rutina.html" class="button button--secondary">Ver ficha completa</a>
+                        <a href="crear-rutina.html" class="card__action-link">Editar rutina</a>
+                    </footer>
+                </article>
+
+                <details class="tracker-note" open>
+                    <summary class="tracker-note__summary">Nota técnica fijada</summary>
+                    <p class="tracker-note__text">Espalda bien apoyada en el banco. Controla la bajada en 2 segundos y evita usar impulso con la cadera al subir.</p>
+                </details>
+            </section>
+
+            <section class="o-stack" aria-labelledby="claro-estados">
+                <h3 id="claro-estados">Estado y temporizador</h3>
+                <p><span class="badge badge--success">✓ Modo Tracker activo</span> <span class="badge badge--warning">Quedan 2 series</span> <span class="badge badge--neutral">Push Day · Intermedio</span></p>
+                <p class="form-error">No se ha podido guardar la rutina. Revisa los campos.</p>
+                <p class="card__timer"><time datetime="PT24S">00:00:24</time></p>
+                <progress value="3" max="10" aria-label="Progreso de series completadas">3 de 10</progress>
+            </section>
+
+            <section class="o-stack" aria-labelledby="claro-iconos">
+                <h3 id="claro-iconos">Iconos y enlace de retorno</h3>
+                <p>
+                    <button type="button" class="icon-button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>  <path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+                    <button type="button" class="icon-button" aria-label="Notificaciones desactivadas" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>  <path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+                    <a href="biblioteca.html" class="icon-button icon-button--link icon-button--active" title="Biblioteca" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a>
+                </p>
+                <p><a href="comunidad.html" class="back-link">← Volver a la comunidad</a></p>
+            </section>
+        
+            <section class="o-stack" aria-labelledby="claro-paneles">
+                <h3 id="claro-paneles">Paneles y layouts</h3>
+
+                                <nav class="top-nav" aria-label="Aplicación (claro)">
+                    <ul class="top-nav__list o-cluster">
+                        <li><a href="index.html" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
+                        <li><a href="comunidad.html" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
+                        <li><a href="crear-rutina.html" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                        <li><a href="biblioteca.html" class="icon-button icon-button--link icon-button--active" title="Biblioteca" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                        <li><a href="login.html" class="icon-button icon-button--link" title="Mi Perfil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span class="visually-hidden">Mi Perfil</span></a></li>
+                    </ul>
+                </nav>
+
+                <aside class="card card--filter o-stack" aria-labelledby="claro-filtros-titulo">
+                    <h4 class="card__title card__title--filter" id="claro-filtros-titulo">Filtros</h4>
+                    <p class="field">
+                        <label class="field__label" for="demo-buscar-claro">Buscar rutinas</label>
+                        <input class="input" type="search" id="demo-buscar-claro" name="demo-buscar-claro" placeholder="Pecho, espalda, pierna…">
+                    </p>
+                    <p class="note">Selecciona una rutina para consultar sus detalles.</p>
+                </aside>
+
+                <aside class="card o-stack" aria-labelledby="claro-resumen-titulo">
+                    <h4 id="claro-resumen-titulo">Resumen del entrenamiento</h4>
+                    <p class="card__stats">3 ejercicios · 10 series · 45 min</p>
+                    <p class="card__tag">Push Day · Intermedio</p>
+                    <p class="card__hint">Consulta las notas técnicas fijadas durante la sesión.</p>
+                    <p><a href="tracker.html" class="button button--block">Empezar Tracker</a></p>
+                </aside>
+
+                <div class="card card--selection o-stack">
+                    <p class="card__selection-label">Seleccionada: Pecho y tríceps (Fuerza y Volumen)</p>
+                    <p><a href="tracker.html" class="button button--block">Empezar rutina seleccionada</a></p>
+                </div>
+
+                <aside class="card card--preview o-stack" aria-label="Vista previa del modo tracker (claro)">
+                    <header class="card__header">
+                        <p class="card__eyebrow">Vista previa · Modo tracker</p>
+                        <p class="note">Ejercicio 1 de 3</p>
+                        <h4 class="card__title card__title--preview">Press de banca plano</h4>
+                    </header>
+                    <details class="card__note" open>
+                        <summary class="card__note-toggle">Nota técnica</summary>
+                        <p class="card__note-text">Espalda bien apoyada en el banco. Controla la fase excéntrica en 2 segundos.</p>
+                    </details>
+                    <footer class="card__preview-footer">
+                        <p class="card__sets">Serie 1 de 4 · 8–10 reps · 80 kg</p>
+                        <p class="card__caption">La técnica, siempre junto al ejercicio.</p>
+                    </footer>
+                </aside>
+
+                <div class="highlight">
+                <article class="card card--highlight o-stack">
+                    <h4 class="card__title card__title--highlight">Deja de dudar en cada repetición</h4>
+                    <p class="card__text">El Tracker muestra el ejercicio actual con los consejos del creador fijados arriba, sin audios eternos ni pausas para recordar cómo se hacía.</p>
+                </article>
+                </div>
+
+                <section class="card card--auth o-stack" aria-labelledby="claro-auth-titulo">
+                    <header class="card__header">
+                        <h4 class="card__title card__title--auth" id="claro-auth-titulo">Iniciar sesión</h4>
+                        <p class="card__subtitle">Accede a tus rutinas y continúa tu entrenamiento.</p>
+                    </header>
+                    <p><a href="login.html" class="button button--block">Entrar a mi cuenta</a></p>
+                </section>
+
+                <article class="card o-stack">
+                    <p class="note">Ejercicio 1 de 3</p>
+                    <h4>Serie en curso</h4>
+                    <p class="card__set-count">Serie 1 de 4</p>
+                    <dl class="card__metrics">
+                        <dt>Repeticiones</dt>
+                        <dd>8–10</dd>
+                        <dt>Carga</dt>
+                        <dd>80 kg</dd>
+                    </dl>
+                </article>
+            </section>
+
+        </section>
+
+        <section class="showcase__panel showcase__panel--dark o-stack" aria-labelledby="modo-oscuro">
+            <h2 id="modo-oscuro">Modo oscuro</h2>
+
+            <section class="o-stack" aria-labelledby="oscuro-botones">
+                <h3 id="oscuro-botones">Botones</h3>
+                <p>
+                    <button type="button" class="button">Empezar Tracker</button>
+                    <button type="button" class="button button--secondary">Guardar en Biblioteca</button>
+                    <button type="button" class="button button--danger">Quitar de Biblioteca</button>
+                    <button type="button" class="button" disabled>Series no disponibles</button>
+                </p>
+                <p><a href="tracker.html" class="button button--block">Marcar serie como completada</a></p>
+            </section>
+
+            <section class="o-stack" aria-labelledby="oscuro-formularios">
+                <h3 id="oscuro-formularios">Formularios</h3>
+                <p class="field">
+                    <label class="field__label" for="demo-nombre-oscuro">Nombre de la rutina</label>
+                    <input class="input" type="text" id="demo-nombre-oscuro" name="demo-nombre-oscuro" placeholder="Pecho y tríceps" aria-describedby="demo-error-oscuro">
+                    <small id="demo-error-oscuro" class="field__hint">La rutina guardada se muestra en tu biblioteca.</small>
+                </p>
+                <p class="field">
+                    <label class="field__label" for="demo-nota-oscuro">Nota técnica</label>
+                    <input class="input" type="text" id="demo-nota-oscuro" name="demo-nota-oscuro" placeholder="Espalda apoyada en el banco" required aria-describedby="demo-error-nota-oscuro">
+                    <small id="demo-error-nota-oscuro" class="form-error">Escribe al menos 20 caracteres.</small>
+                </p>
+                <label class="choice" for="demo-visible-oscuro">
+                    <input class="choice__control" type="checkbox" id="demo-visible-oscuro" name="demo-visible-oscuro" checked>
+                    Rutina pública
+                </label>
+                <label class="slot" for="demo-slot-oscuro">
+                    <input class="slot__input" type="radio" id="demo-slot-oscuro" name="demo-slot-oscuro">
+                    Seleccionar para el Tracker
+                </label>
+
+                <fieldset class="mode-toggle">
+                    <legend class="visually-hidden">Modo de acceso</legend>
+                    <label class="slot slot--mode">
+                        <input class="slot__input slot__input--hidden" type="radio" name="demo-mode-oscuro" value="login" checked>
+                        Iniciar sesión
+                    </label>
+                    <label class="slot slot--mode">
+                        <input class="slot__input slot__input--hidden" type="radio" name="demo-mode-oscuro" value="register">
+                        Registrarse
+                    </label>
+
+                    <label class="slot slot--mode">
+                        <input class="slot__input slot__input--hidden" type="radio" name="demo-mode-oscuro" value="disabled" disabled>
+                        No disponible
+                    </label>
+                </fieldset>
+            <p class="field field--error">
+                    <label class="field__label" for="demo-correo-error-oscuro">Correo de contacto</label>
+                    <input class="input input--error" type="email" id="demo-correo-error-oscuro" name="demo-correo-error-oscuro" value="kevin" required aria-describedby="demo-error-msg-oscuro" aria-invalid="true">
+                    <small id="demo-error-msg-oscuro" class="form-error" aria-live="polite">Introduce un correo válido, por ejemplo kevin@starlift.es.</small>
+                </p>
+                <p class="field">
+                    <label class="field__label" for="demo-disabled-oscuro">Duración estimada</label>
+                    <input class="input" type="text" id="demo-disabled-oscuro" name="demo-disabled-oscuro" value="45 min" disabled>
+                </p>
+                <label class="choice" for="demo-check-disabled-oscuro">
+                    <input class="choice__control" type="checkbox" id="demo-check-disabled-oscuro" name="demo-check-disabled-oscuro" disabled>
+                    Pública (no disponible)
+                </label>
+                <label class="slot" for="demo-slot-disabled-oscuro">
+                    <input class="slot__input" type="radio" id="demo-slot-disabled-oscuro" name="demo-slot-disabled-oscuro" disabled>
+                    Privada (no disponible)
+                </label>
+            </section>
+
+            
+                <section class="o-stack" aria-labelledby="oscuro-tarjetas">
+                <h3 id="oscuro-tarjetas">Tarjetas y nota técnica</h3>
+                <article class="card o-stack">
+                    <p class="card__tag">Push Day · Intermedio</p>
+                    <h4 class="card__title">Pecho y tríceps (Fuerza y Volumen)</h4>
+                    <p class="card__author">Creada por Kevin · Actualizada hace 3 días</p>
+                    <ol class="card__list">
+                        <li>Press de banca plano</li>
+                        <li>Press inclinado con mancuerna</li>
+                        <li>Fondos en paralelas</li>
+                    </ol>
+                    <p class="card__meta">3 ejercicios · 10 series · 45 min</p>
+                    <footer class="card__footer">
+                        <a href="detalle-rutina.html" class="button button--secondary">Ver ficha completa</a>
+                        <a href="crear-rutina.html" class="card__action-link">Editar rutina</a>
+                    </footer>
+                </article>
+
+                <details class="tracker-note" open>
+                    <summary class="tracker-note__summary">Nota técnica fijada</summary>
+                    <p class="tracker-note__text">Espalda bien apoyada en el banco. Controla la bajada en 2 segundos y evita usar impulso con la cadera al subir.</p>
+                </details>
+            </section>
+
+            <section class="o-stack" aria-labelledby="oscuro-estados">
+                <h3 id="oscuro-estados">Estado y temporizador</h3>
+                <p><span class="badge badge--success">✓ Modo Tracker activo</span> <span class="badge badge--warning">Quedan 2 series</span> <span class="badge badge--neutral">Push Day · Intermedio</span></p>
+                <p class="form-error">No se ha podido guardar la rutina. Revisa los campos.</p>
+                <p class="card__timer"><time datetime="PT24S">00:00:24</time></p>
+                <progress value="3" max="10" aria-label="Progreso de series completadas">3 de 10</progress>
+            </section>
+
+            <section class="o-stack" aria-labelledby="oscuro-iconos">
+                <h3 id="oscuro-iconos">Iconos y enlace de retorno</h3>
+                <p>
+                    <button type="button" class="icon-button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>  <path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+                    <button type="button" class="icon-button" aria-label="Notificaciones desactivadas" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>  <path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+                    <a href="biblioteca.html" class="icon-button icon-button--link icon-button--active" title="Biblioteca" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a>
+                </p>
+                <p><a href="comunidad.html" class="back-link">← Volver a la comunidad</a></p>
+            </section>
+        
+            <section class="o-stack" aria-labelledby="oscuro-paneles">
+                <h3 id="oscuro-paneles">Paneles y layouts</h3>
+
+                                <nav class="top-nav" aria-label="Aplicación (oscuro)">
+                    <ul class="top-nav__list o-cluster">
+                        <li><a href="index.html" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
+                        <li><a href="comunidad.html" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
+                        <li><a href="crear-rutina.html" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                        <li><a href="biblioteca.html" class="icon-button icon-button--link icon-button--active" title="Biblioteca" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                        <li><a href="login.html" class="icon-button icon-button--link" title="Mi Perfil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span class="visually-hidden">Mi Perfil</span></a></li>
+                    </ul>
+                </nav>
+
+                <aside class="card card--filter o-stack" aria-labelledby="oscuro-filtros-titulo">
+                    <h4 class="card__title card__title--filter" id="oscuro-filtros-titulo">Filtros</h4>
+                    <p class="field">
+                        <label class="field__label" for="demo-buscar-oscuro">Buscar rutinas</label>
+                        <input class="input" type="search" id="demo-buscar-oscuro" name="demo-buscar-oscuro" placeholder="Pecho, espalda, pierna…">
+                    </p>
+                    <p class="note">Selecciona una rutina para consultar sus detalles.</p>
+                </aside>
+
+                <aside class="card o-stack" aria-labelledby="oscuro-resumen-titulo">
+                    <h4 id="oscuro-resumen-titulo">Resumen del entrenamiento</h4>
+                    <p class="card__stats">3 ejercicios · 10 series · 45 min</p>
+                    <p class="card__tag">Push Day · Intermedio</p>
+                    <p class="card__hint">Consulta las notas técnicas fijadas durante la sesión.</p>
+                    <p><a href="tracker.html" class="button button--block">Empezar Tracker</a></p>
+                </aside>
+
+                <div class="card card--selection o-stack">
+                    <p class="card__selection-label">Seleccionada: Pecho y tríceps (Fuerza y Volumen)</p>
+                    <p><a href="tracker.html" class="button button--block">Empezar rutina seleccionada</a></p>
+                </div>
+
+                <aside class="card card--preview o-stack" aria-label="Vista previa del modo tracker (oscuro)">
+                    <header class="card__header">
+                        <p class="card__eyebrow">Vista previa · Modo tracker</p>
+                        <p class="note">Ejercicio 1 de 3</p>
+                        <h4 class="card__title card__title--preview">Press de banca plano</h4>
+                    </header>
+                    <details class="card__note" open>
+                        <summary class="card__note-toggle">Nota técnica</summary>
+                        <p class="card__note-text">Espalda bien apoyada en el banco. Controla la fase excéntrica en 2 segundos.</p>
+                    </details>
+                    <footer class="card__preview-footer">
+                        <p class="card__sets">Serie 1 de 4 · 8–10 reps · 80 kg</p>
+                        <p class="card__caption">La técnica, siempre junto al ejercicio.</p>
+                    </footer>
+                </aside>
+
+                <div class="highlight">
+                <article class="card card--highlight o-stack">
+                    <h4 class="card__title card__title--highlight">Deja de dudar en cada repetición</h4>
+                    <p class="card__text">El Tracker muestra el ejercicio actual con los consejos del creador fijados arriba, sin audios eternos ni pausas para recordar cómo se hacía.</p>
+                </article>
+                </div>
+
+                <section class="card card--auth o-stack" aria-labelledby="oscuro-auth-titulo">
+                    <header class="card__header">
+                        <h4 class="card__title card__title--auth" id="oscuro-auth-titulo">Iniciar sesión</h4>
+                        <p class="card__subtitle">Accede a tus rutinas y continúa tu entrenamiento.</p>
+                    </header>
+                    <p><a href="login.html" class="button button--block">Entrar a mi cuenta</a></p>
+                </section>
+
+                <article class="card o-stack">
+                    <p class="note">Ejercicio 1 de 3</p>
+                    <h4>Serie en curso</h4>
+                    <p class="card__set-count">Serie 1 de 4</p>
+                    <dl class="card__metrics">
+                        <dt>Repeticiones</dt>
+                        <dd>8–10</dd>
+                        <dt>Carga</dt>
+                        <dd>80 kg</dd>
+                    </dl>
+                </article>
+            </section>
+
+        </section>
+    </div>
+</main>
+
+<footer class="footer o-container">
+    <nav class="footer-nav" aria-label="Legal">
+        <ul class="footer-nav__list o-cluster">
+            <li><a href="contacto.html" class="footer-nav__link">Privacidad</a></li>
+            <li><a href="contacto.html" class="footer-nav__link">Términos</a></li>
+            <li><a href="contacto.html" class="footer-nav__link">Contacto</a></li>
+        </ul>
+    </nav>
+    <p class="footer__copyright">© 2026 StarLift. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

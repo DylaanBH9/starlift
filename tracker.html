@@ -7,33 +7,40 @@
     <title>Modo Tracker · Press de Banca Plano · Starlift</title>
     <meta name="description" content="Sigue tu entrenamiento en tiempo real con las notas técnicas fijadas.">
     <link rel="stylesheet" href="css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <script type="module" src="js/main.js"></script>
 </head>
 <body>
-
+<a class="u-skip-link" href="#contenido">Saltar al contenido</a>
 <header class="header o-container">
     <a href="index.html" class="header__logo">STARLIFT</a>
 
-    <menu class="header__user o-cluster" role="list">
+    <menu class="header__user o-cluster">
         <li>
             <button type="button" class="icon-button" aria-label="Notificaciones">
-                <span aria-hidden="true">🔔</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
             </button>
         </li>
         <li id="session-slot" class="o-cluster"></li>
+        <li><a href="login.html" class="button">Registrarse</a></li>
     </menu>
 </header>
 
-<main class="main o-container o-stack">
+<main id="contenido" class="main o-container o-stack">
     <header class="tracker-status">
-        <p class="tracker-status__badge">✓ Modo Tracker activo</p>
+        <p><span class="badge badge--success">✓ Modo Tracker activo</span></p>
         <p class="tracker-status__routine">PECHO &amp; TRÍCEPS (Fuerza y Volumen)</p>
     </header>
 
-    <section class="detail-layout" aria-label="Entrenamiento en curso">
-        <section class="tracker-exercise o-stack" aria-labelledby="current-exercise">
+    <section class="split" aria-label="Entrenamiento en curso">
+        <div class="o-stack">
             <header>
-                <p class="tracker-exercise__step">Ejercicio 1 de 3</p>
+                <p class="note">Ejercicio 1 de 3</p>
                 <h1 id="current-exercise">Press de Banca Plano</h1>
             </header>
 
@@ -46,9 +53,9 @@
 
             <article class="card o-stack" aria-labelledby="current-set-heading">
                 <h2 id="current-set-heading">Serie en curso</h2>
-                <p class="tracker-exercise__set-count">Serie 1 de 4</p>
+                <p class="card__set-count">Serie 1 de 4</p>
 
-                <dl class="set-metrics">
+                <dl class="card__metrics">
                     <dt>Repeticiones</dt>
                     <dd>8–10</dd>
                     <dt>Carga</dt>
@@ -58,20 +65,20 @@
 
             <button type="button" class="button button--block">Marcar serie como completada</button>
 
-            <footer class="tracker-exercise__footer o-cluster">
-                <a href="#">Ayuda</a>
-                <a href="comunidad.html">Salir al Feed</a>
+            <footer class="card__footer-row o-cluster">
+                <a href="contacto.html" class="card__footer-link">Ayuda</a>
+                <a href="comunidad.html" class="card__footer-link">Salir al Feed</a>
             </footer>
-        </section>
+        </div>
 
-        <aside class="summary-card o-stack" aria-labelledby="session-heading">
+        <aside class="card o-stack" aria-labelledby="session-heading">
             <h2 id="session-heading">Sesión</h2>
-            <p class="summary-card__hint">Tiempo transcurrido</p>
-            <p class="session-timer"><time datetime="PT24S">00:00:24</time></p>
-            <p class="summary-card__stats">0 de 10 series completadas</p>
+            <p class="card__hint">Tiempo transcurrido</p>
+            <p class="card__timer"><time datetime="PT24S">00:00:24</time></p>
+            <p class="card__stats">0 de 10 series completadas</p>
             <progress value="0" max="10" aria-label="Progreso de series">0 de 10</progress>
-            <p class="summary-card__meta">Ejercicio 1 de 3 · Serie 1 de 4</p>
-            <p class="summary-card__tag">Push Day · Intermedio</p>
+            <p class="card__meta">Ejercicio 1 de 3 · Serie 1 de 4</p>
+            <p class="card__tag">Push Day · Intermedio</p>
         </aside>
     </section>
 </main>
