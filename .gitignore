@@ -14,3 +14,6 @@ css/*.map
 
 # Configuración del IDE (IntelliJ / WebStorm)
 .idea/
+# Configuración local del agente (no se versiona)
+.opencode/
+AGENTS.md
