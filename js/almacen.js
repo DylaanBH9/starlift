@@ -1,8 +1,5 @@
 const URL_API = 'http://localhost:3000';
 
-// Función auxiliar común: fetch NO lanza un error ante un 404 o un 500
-// (llegan como respuesta normal), así que el error lo lanzamos nosotros
-// comprobando respuesta.ok. Si no hay red, fetch sí lanza su propio error.
 async function pedir(url, opciones) {
     const respuesta = await fetch(url, opciones);
     if (!respuesta.ok) {
@@ -11,9 +8,6 @@ async function pedir(url, opciones) {
     return respuesta;
 }
 
-// Las cinco funciones del hito 2, ahora asíncronas contra json-server.
-// obtenerTodos acepta un segundo parámetro opcional con los criterios de
-// búsqueda, filtro y ordenación que viajan en la URL (URLSearchParams).
 export async function obtenerTodos(coleccion, parametros) {
     let url = `${URL_API}/${coleccion}`;
     if (parametros) url += `?${parametros.toString()}`;
@@ -25,7 +19,7 @@ export async function obtenerPorId(coleccion, id) {
 }
 
 export async function crear(coleccion, dato) {
-    // No enviamos id: lo genera json-server
+    // id lo genera json-server
     const respuesta = await pedir(`${URL_API}/${coleccion}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -35,8 +29,6 @@ export async function crear(coleccion, dato) {
 }
 
 export async function actualizar(coleccion, id, dato) {
-    // PATCH cambia solo los campos que enviamos (como hacía el hito 2);
-    // PUT habría sustituido el registro entero.
     const respuesta = await pedir(`${URL_API}/${coleccion}/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -50,14 +42,10 @@ export async function borrar(coleccion, id) {
     return true;
 }
 
-// Además de JSON, cargamos texto plano del propio proyecto (ayuda.txt),
-// que se lee con response.text() en lugar de response.json()
 export async function obtenerTexto(ruta) {
     return (await pedir(ruta)).text();
 }
 
-// --- Sesión simulada (hito 3): sessionStorage, no localStorage ---
-// Así los datos de la sesión solo viven mientras la pestaña está abierta
 
 const CLAVE_SESION = 'starlift_sesion';
 
@@ -77,7 +65,6 @@ export function borrarSesion() {
     sessionStorage.removeItem(CLAVE_SESION);
 }
 
-// --- Cookies (se quedan como en el hito 2) ---
 
 export function guardarCookie(nombre, valor, dias = 30) {
     const msPorDia = 24 * 60 * 60 * 1000;

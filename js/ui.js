@@ -1,6 +1,6 @@
 export function marcarNavegacionActiva() {
     const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
-    const enlaces = document.querySelectorAll('nav a');
+    const enlaces = document.querySelectorAll('header nav a');
 
     enlaces.forEach((enlace) => {
         const href = enlace.getAttribute('href');

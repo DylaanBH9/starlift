@@ -1,6 +1,3 @@
-// Los enlaces del menú lateral antes vivían en datos.js. Ahora los datos de
-// la app vienen del servidor (json-server), así que este listado estático de
-// la interfaz se queda aquí, junto a quien lo usa.
 const enlacesNavegacion = [
     { texto: 'Inicio', href: '' },
     { texto: 'Explorar', href: 'comunidad.html' },
@@ -51,8 +48,7 @@ const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
 renderNavegacion(enlacesNavegacion, contenedorNav, rutaActual);
 marcarNavegacionActiva();
 
-// HITO 3 · Sesión simulada: la cabecera cambia al entrar o salir
-// sin recargar la página
+// HITO 3 · Sesión simulada
 
 function actualizarCabecera() {
     renderSesion(leerSesion());
@@ -64,13 +60,9 @@ document.addEventListener('click', (e) => {
 
     borrarSesion();
     actualizarCabecera();
-    // Las páginas que muestran datos según quién ha entrado se refrescan
-    document.dispatchEvent(new CustomEvent('sesion-cambiada'));
 });
 
-// HITO 1 + 3 · Listado de rutinas de la comunidad. La búsqueda, el filtro y
-// la ordenación los resuelve el servidor: viajan en la URL como parámetros
-// (q, categoriaId, nivel, _sort, _order) y no en el cuerpo de la petición.
+// HITO 1 + 3
 
 const contenedorListado = document.querySelector('#rutinas-list');
 const templateTarjeta = document.querySelector('#rutina-card-template');
@@ -80,8 +72,6 @@ const selectCategoria = document.querySelector('#workout-type');
 const selectNivel = document.querySelector('#workout-level');
 const selectOrden = document.querySelector('#workout-sort');
 
-// El desplegable de categorías se rellena una sola vez, con las categorías
-// que llegan del servidor
 function rellenarCategorias(categorias) {
     if (!selectCategoria || selectCategoria.dataset.relleno === '1') return;
 
@@ -121,8 +111,6 @@ async function cargarRutinas() {
 if (contenedorListado && templateTarjeta) {
     cargarRutinas();
 
-    // La búsqueda actualiza el listado mientras escribes, con un pequeño
-    // retardo para no lanzar una petición por cada tecla
     let temporizador = null;
     if (inputBuscar) {
         inputBuscar.addEventListener('input', () => {
@@ -158,8 +146,6 @@ if (contenedorDetalle) {
 
             let hermanas = [];
             if (rutina) {
-                // Las "rutinas hermanas" se las pedimos al servidor filtrando
-                // por categoría, y descartamos la propia en el navegador
                 const filtroCategoria = new URLSearchParams({ categoriaId: rutina.categoriaId });
                 hermanas = (await obtenerTodos('rutinas', filtroCategoria))
                     .filter((item) => item.id !== rutina.id);
@@ -175,8 +161,7 @@ if (contenedorDetalle) {
     })();
 }
 
-// HITO 2 · Conexión genérica de formularios (sin cambios: la asincronía
-// vive en los manejadores que se pasan como onValido, que ahora son async)
+// HITO 2 · Conexión genérica de formularios
 
 function conectarFormulario(form, camposYReglas, onValido) {
     const campos = camposYReglas.map(([campo]) => campo);
@@ -254,7 +239,6 @@ if (formRegistro && formLogin) {
         radio.addEventListener('change', () => cambiarModoAuth(radio.value));
     });
 
-    // Modal de condiciones de uso
     const btnAbrirCondiciones = document.querySelector('#abrir-condiciones');
     const dialogCondiciones = document.querySelector('#dialog-condiciones');
     const btnCerrarCondiciones = document.querySelector('#cerrar-condiciones');
@@ -268,7 +252,6 @@ if (formRegistro && formLogin) {
     }
 
     // Lógica de Iniciar Sesión (HITO 3: usuario + correo, sin contraseña;
-    // en una app real la contraseña se comprueba en el servidor)
     const loginUsuario = formLogin.querySelector('#login-usuario');
     const loginEmail = formLogin.querySelector('#login-email');
     const errorLogin = formLogin.querySelector('#error-login-form');
@@ -282,8 +265,6 @@ if (formRegistro && formLogin) {
         async (limpiar) => {
             errorLogin.textContent = '';
 
-            // Pedimos al servidor SOLO el usuario que coincide con el
-            // nombre de usuario y el correo escritos: viajan en la URL
             const parametros = new URLSearchParams();
             parametros.set('usuario', loginUsuario.value.trim());
             parametros.set('email', loginEmail.value.trim());
@@ -296,7 +277,6 @@ if (formRegistro && formLogin) {
                 return;
             }
 
-            // Si el servidor devuelve una lista vacía, el acceso falla
             if (usuarios.length === 0) {
                 errorLogin.textContent = 'Usuario o correo incorrectos: no hay ninguna cuenta que coincida.';
                 return;
@@ -334,8 +314,6 @@ if (formRegistro && formLogin) {
         pass2.type = tipo;
     });
 
-    // Al editar no se pide la contraseña (nunca se guardó); al dar de alta
-    // sí se valida, aunque tampoco se guarda
     const entrarEdicion = () => {
         grupoPassword.hidden = true;
         pass.required = false;
@@ -355,8 +333,6 @@ if (formRegistro && formLogin) {
         btnCancelar.hidden = true;
     };
 
-    // Todos los listados ahora se recargan desde el servidor tras cada cambio.
-    // Sin sesión iniciada no se pueden editar ni borrar usuarios.
     async function cargarUsuarios() {
         const haySesion = Boolean(leerSesion());
         try {
@@ -368,7 +344,6 @@ if (formRegistro && formLogin) {
         }
     }
 
-    // Al entrar o salir, los permisos de la vista cambian sin recargar
     document.addEventListener('sesion-cambiada', cargarUsuarios);
 
     const limpiarRegistro = conectarFormulario(
@@ -394,12 +369,10 @@ if (formRegistro && formLogin) {
                 if (idInput.value) await actualizar('usuarios', idInput.value, datos);
                 else await crear('usuarios', datos);
             } catch (error) {
-                // Si falla el guardado se conserva lo escrito y se avisa
                 errorRegistro.textContent = `No se ha podido guardar el usuario: ${error.message}`;
                 return;
             }
 
-            // El formulario se vacía y la vista se actualiza SOLO si ha ido bien
             errorRegistro.textContent = '';
             formRegistro.reset();
             pass.type = 'password';
@@ -428,9 +401,6 @@ if (formRegistro && formLogin) {
         const btn = e.target.closest('button[data-accion]');
         if (!btn) return;
 
-        // Defensa en el manejador: sin sesión no se edita ni se borra
-        // (los botones ya están ocultos, pero cualquiera podría lanzar el
-        // evento desde la consola)
         if (!leerSesion()) {
             estadoUsuarios.textContent = 'Inicia sesión para editar o borrar usuarios.';
             return;
@@ -446,7 +416,6 @@ if (formRegistro && formLogin) {
                 return;
             }
 
-            // Cambia automáticamente a la pestaña de Registro para editar el perfil
             const radioRegistro = document.querySelector('input[name="auth-mode"][value="register"]');
             if (radioRegistro) radioRegistro.checked = true;
             cambiarModoAuth('register');
@@ -517,8 +486,6 @@ if (formContacto) {
         }
     }
 
-    // Además del JSON de la API, cargamos un fichero de texto del proyecto
-    // (ayuda.txt) y lo mostramos tal cual, con response.text()
     async function cargarAyuda() {
         if (!ayudaTexto) return;
         try {
