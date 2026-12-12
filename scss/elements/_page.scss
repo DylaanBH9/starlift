@@ -28,13 +28,3 @@ summary {
   cursor: pointer;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: var(--duration-reduced);
-    animation-iteration-count: 1;
-    transition-duration: var(--duration-reduced);
-    scroll-behavior: auto;
-  }
-}

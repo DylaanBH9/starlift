@@ -74,17 +74,19 @@
 
 .footer-nav__link {
   --footer-nav-link-color: var(--color-on-surface-variant);
+  --footer-nav-link-decoration: none;
+  --footer-nav-link-decoration-hover: underline;
 
   display: inline-flex;
   align-items: center;
   min-block-size: var(--size-touch-target);
   color: var(--footer-nav-link-color);
-  text-decoration: none;
+  text-decoration: var(--footer-nav-link-decoration);
 }
 
 .footer-nav__link:hover {
   --footer-nav-link-color: var(--color-primary);
-  text-decoration: underline;
+  --footer-nav-link-decoration: var(--footer-nav-link-decoration-hover);
 }
 
 .footer-nav__list {

@@ -87,9 +87,7 @@
 }
 
 .card__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: block;
   margin: 0;
   color: var(--card-list-color);
 }

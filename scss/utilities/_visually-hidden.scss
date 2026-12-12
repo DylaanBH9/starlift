@@ -16,3 +16,44 @@
 dialog:not([open]) {
   display: none;
 }
+
+[hidden] {
+  display: none;
+}
+
+.u-skip-link {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: var(--z-index-skip);
+  min-block-size: var(--size-touch-target);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--font-label);
+  text-decoration: none;
+  clip-path: inset(var(--clip-inset-hidden));
+}
+
+.u-skip-link:focus-visible {
+  clip-path: inset(var(--clip-inset-focus));
+}
+
+.showcase__panel--light {
+  color-scheme: light;
+}
+
+.showcase__panel--dark {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--duration-reduced);
+    animation-iteration-count: 1;
+    transition-duration: var(--duration-reduced);
+    scroll-behavior: auto;
+  }
+}

@@ -1,33 +1,32 @@
-// Primitivos de Figma (colección «Primitivos»).
-// Sintaxis de código alineada con Figma (Órbita 3).
+// Primitivos propios (colección «Primitivos» de Figma y extensiones de Órbita 3).
 :root {
-  // Color
-  --blue-50: #eff6ff;
-  --blue-100: #dbeafe;
-  --blue-200: #bfdbfe;
-  --blue-300: #93c5fd;
-  --blue-400: #60a5fa;
-  --blue-500: #3b82f6;
-  --blue-600: #2563eb;
-  --blue-700: #1d4ed8;
-  --blue-900: #1e3a8a;
-  --gray-50: #f9fafb;
-  --gray-100: #f3f4f6;
-  --gray-200: #e5e7eb;
-  --gray-300: #d1d5db;
-  --gray-400: #9ca3af;
-  --gray-600: #4b5563;
-  --gray-700: #374151;
-  --gray-800: #1e293b;
-  --gray-900: #0f172a;
-  --gray-950: #030712;
-  --white: #ffffff;
-  --amber-300: #fde047;
-  --amber-400: #facc15;
-  --green-300: #86efac;
-  --green-700: #15803d;
-  --red-300: #fca5a5;
-  --red-600: #dc2626;
+  // Neutros cálidos arena
+  --arena-50: #f7f5f0;
+  --arena-100: #f2efe9;
+  --arena-200: #ddd3c4;
+  --arena-300: #cec8be;
+  --arena-400: #aba396;
+  --arena-500: #857a6b;
+  --arena-600: #59524a;
+  --arena-700: #3d3832;
+  --arena-800: #211f1c;
+  --arena-900: #1c1a17;
+  --arena-950: #161513;
+  --blanco: #ffffff;
+
+  // Acento terracota / óxido quemado
+  --oxido-200: #f08d67;
+  --oxido-300: #f4a582;
+  --oxido-600: #a93f1a;
+  --oxido-700: #8c3315;
+
+  // Estados diferenciados del acento
+  --carmesi-300: #fda4af;
+  --carmesi-600: #be123c;
+  --ambar-300: #fde047;
+  --ambar-400: #facc15;
+  --bosque-300: #86efac;
+  --bosque-700: #15803d;
 
   // Espaciado
   --space-1: 0.25rem;
@@ -38,7 +37,6 @@
   --space-12: 3rem;
 
   // Radios
-  --radius-none: 0;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 1rem;

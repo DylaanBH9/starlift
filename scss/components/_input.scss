@@ -22,12 +22,6 @@
   --field-label-color: var(--color-error-strong);
 }
 
-.field__hint:any-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--size-touch-target);
-  text-decoration: underline;
-}
 
 .field__hint--action {
   display: inline-flex;

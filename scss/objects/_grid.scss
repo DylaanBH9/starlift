@@ -61,13 +61,6 @@
   padding: var(--space-6);
 }
 
-.showcase__panel--light {
-  color-scheme: light;
-}
-
-.showcase__panel--dark {
-  color-scheme: dark;
-}
 
 @include from($bp-md) {
   .filters__form {

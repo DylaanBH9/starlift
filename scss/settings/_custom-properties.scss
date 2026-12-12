@@ -1,40 +1,38 @@
 :root {
   color-scheme: light dark;
 
-  // Semánticos de Figma (colección «Semánticos», modos Light y Dark)
-  --color-primary: light-dark(var(--blue-600), var(--blue-200));
-  --color-on-primary: light-dark(var(--white), var(--gray-900));
-  --color-surface: light-dark(var(--gray-50), var(--gray-900));
-  --color-on-surface: light-dark(var(--gray-900), var(--white));
-  --color-on-surface-variant: light-dark(var(--gray-600), var(--gray-400));
-  --color-on-surface-mid: light-dark(var(--gray-700), var(--gray-300));
-  --color-surface-subtle: light-dark(var(--gray-100), var(--gray-800));
-  --color-border: light-dark(var(--gray-200), var(--gray-800));
-  --color-error: light-dark(var(--red-600), var(--red-300));
+  // Semánticos (colección «Semánticos» de Figma, modos Light y Dark)
+  --color-primary: light-dark(var(--oxido-600), var(--oxido-200));
+  --color-on-primary: light-dark(var(--blanco), var(--arena-950));
+  --color-surface: light-dark(var(--arena-50), var(--arena-950));
+  --color-on-surface: light-dark(var(--arena-900), var(--arena-100));
+  --color-on-surface-variant: light-dark(var(--arena-600), var(--arena-400));
+  --color-on-surface-mid: light-dark(var(--arena-700), var(--arena-300));
+  --color-surface-subtle: light-dark(var(--blanco), var(--arena-800));
+  --color-border: light-dark(var(--arena-200), var(--arena-800));
+  --color-error: light-dark(var(--carmesi-600), var(--carmesi-300));
   // Figma llama a esta variable «color/on-error 2».
-  --color-on-error-2: light-dark(var(--white), var(--gray-900));
-  // Figma: color/success → verde (green-700/green-300).
-  --color-success: light-dark(var(--green-700), var(--green-300));
-  --color-on-success: light-dark(var(--blue-600), var(--blue-200));
-  --color-warning: light-dark(var(--amber-400), var(--amber-300));
-  --color-on-warning: light-dark(var(--gray-900), var(--gray-900));
-  // Propuesta --color-error-strong (no existe en Figma): 5.09:1 sobre gray-100 en claro.
+  --color-on-error-2: light-dark(var(--blanco), var(--arena-950));
+  --color-success: light-dark(var(--bosque-700), var(--bosque-300));
+  --color-warning: light-dark(var(--ambar-400), var(--ambar-300));
+  --color-on-warning: light-dark(var(--arena-900), var(--arena-900));
+  // Propuesta --color-error-strong (no existe en Figma): 7,12:1 sobre blanco en claro.
   --color-error-strong: light-dark(
-    color-mix(in srgb, var(--red-600) 90%, var(--gray-900)),
-    var(--red-300)
+    color-mix(in srgb, var(--carmesi-600) 90%, var(--arena-900)),
+    var(--carmesi-300)
   );
 
   // Extensiones del proyecto (no existen como variable en Figma; ver CHANGELOG.md)
-  --color-primary-hover: light-dark(var(--blue-700), var(--blue-300));
-  --color-border-control: light-dark(var(--gray-600), var(--gray-400));
+  --color-primary-hover: light-dark(var(--oxido-700), var(--oxido-300));
+  --color-border-control: light-dark(var(--arena-500), var(--arena-400));
   --color-scrim: light-dark(
-    color-mix(in srgb, var(--gray-900) 60%, transparent),
-    color-mix(in srgb, var(--gray-900) 80%, transparent)
+    color-mix(in srgb, var(--arena-950) 60%, transparent),
+    color-mix(in srgb, var(--arena-950) 80%, transparent)
   );
   --color-focus: var(--color-primary);
 
-  // Tipografía (estilos de texto de Figma)
-  --font-family-base: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  // Tipografía (Barlow 400/700, estilos de texto de Figma)
+  --font-family-base: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: 700 clamp(2.25rem, 2rem + 1.25vw, 2.75rem) / 1.222 var(--font-family-base);
   --font-heading-1: 700 1.75rem / 1.286 var(--font-family-base);
   --font-heading-2: 700 1.375rem / 1.273 var(--font-family-base);
@@ -44,8 +42,8 @@
   --font-caption: 400 0.875rem / 1.429 var(--font-family-base);
   --font-caption-bold: 700 0.875rem / 1.429 var(--font-family-base);
 
-  // Elevación (estilo de efecto de Figma)
-  --elevation-2: 0 0.125rem 0.5rem color-mix(in srgb, var(--gray-900) 8%, transparent);
+  // Elevación
+  --elevation-2: 0 0.125rem 0.5rem color-mix(in srgb, var(--arena-950) 8%, transparent);
 
   // Medidas y estados que Figma no define como variables
   --underline-offset: 0.2em;

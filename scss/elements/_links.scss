@@ -3,19 +3,3 @@ a {
   text-underline-offset: var(--underline-offset);
 }
 
-.u-skip-link {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-start: var(--space-2);
-  z-index: var(--z-index-skip);
-  padding: var(--space-2) var(--space-4);
-  background-color: var(--color-surface);
-  color: var(--color-on-surface);
-  font: var(--font-label);
-  text-decoration: none;
-  clip-path: inset(var(--clip-inset-hidden));
-}
-
-.u-skip-link:focus-visible {
-  clip-path: inset(var(--clip-inset-focus));
-}

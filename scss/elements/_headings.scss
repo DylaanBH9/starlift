@@ -44,3 +44,7 @@ dt {
 dd {
   font: var(--font-heading-2);
 }
+
+ol > li {
+  margin-block-start: var(--space-1);
+}
