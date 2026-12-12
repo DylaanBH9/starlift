@@ -9,7 +9,7 @@ body {
   outline-offset: var(--focus-ring-offset);
 }
 
-dialog {
+dialog[open] {
   inline-size: min(100% - 2 * var(--space-4), var(--dialog-max));
   margin: auto;
   color: inherit;

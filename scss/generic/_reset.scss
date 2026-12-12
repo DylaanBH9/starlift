@@ -48,6 +48,9 @@ fieldset {
 }
 
 legend {
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
   padding: 0;
 }
 

@@ -52,15 +52,22 @@
   --input-radius: var(--radius-sm);
   --input-padding-block: var(--space-2);
   --input-padding-inline: var(--space-4);
+  --input-padding-inline-end: var(--input-padding-inline);
   --input-min-size: var(--size-touch-target);
 
   inline-size: 100%;
   min-block-size: var(--input-min-size);
-  padding: var(--input-padding-block) var(--input-padding-inline);
+  padding-block: var(--input-padding-block);
+  padding-inline-start: var(--input-padding-inline);
+  padding-inline-end: var(--input-padding-inline-end);
   border: var(--border-width) solid var(--input-border);
   border-radius: var(--input-radius);
   background-color: var(--input-bg);
   color: var(--input-fg);
+}
+
+.input--select {
+  --input-padding-inline-end: var(--space-8);
 }
 
 .input:hover {
@@ -156,6 +163,68 @@
 
 .slot__input:disabled {
   cursor: not-allowed;
+}
+
+.slot__input--hidden {
+  position: absolute;
+  inline-size: var(--size-hairline);
+  block-size: var(--size-hairline);
+  overflow: hidden;
+  clip-path: inset(var(--clip-inset-hidden));
+  white-space: nowrap;
+}
+
+.mode-toggle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mode-min)), 1fr));
+  gap: var(--space-2);
+}
+
+.slot--mode {
+  --slot-mode-bg: var(--color-surface);
+  --slot-mode-bg-selected: var(--color-surface-subtle);
+  --slot-mode-fg: var(--color-on-surface-variant);
+  --slot-mode-fg-selected: var(--color-primary);
+  --slot-mode-border: var(--color-border-control);
+  --slot-mode-border-selected: var(--color-primary);
+  --slot-mode-bg-disabled: var(--color-surface-subtle);
+  --slot-mode-fg-disabled: var(--color-on-surface-variant);
+  --slot-mode-border-hover: var(--color-border-control);
+
+  justify-content: center;
+  text-align: center;
+  color: var(--slot-mode-fg);
+  background-color: var(--slot-mode-bg);
+  border-color: var(--slot-mode-border);
+}
+
+.slot--mode:hover {
+  --slot-mode-border: var(--slot-mode-border-hover);
+}
+
+.slot--mode:has(.slot__input:checked) {
+  --slot-mode-bg: var(--slot-mode-bg-selected);
+  --slot-mode-fg: var(--slot-mode-fg-selected);
+  --slot-mode-border: var(--slot-mode-border-selected);
+}
+
+.slot--mode:has(.slot__input:disabled) {
+  --slot-mode-bg: var(--slot-mode-bg-disabled);
+  --slot-mode-fg: var(--slot-mode-fg-disabled);
+  cursor: not-allowed;
+}
+
+.slot--mode:has(.slot__input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.card__mode:has(.auth-mode-input--login:checked) ~ .auth-fields--register {
+  display: none;
+}
+
+.card__mode:has(.auth-mode-input--register:checked) ~ .auth-fields--login {
+  display: none;
 }
 
 .form-error {

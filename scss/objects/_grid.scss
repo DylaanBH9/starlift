@@ -19,9 +19,15 @@
 }
 
 .filters {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-6);
-  align-items: start;
+}
+
+.filters__form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
 }
 
 .split {
@@ -64,8 +70,8 @@
 }
 
 @include from($bp-md) {
-  .filters {
-    grid-template-columns: var(--filter-width) 1fr;
+  .filters__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .split {
@@ -81,13 +87,10 @@
   }
 }
 
-@include from($bp-lg) {
-  .shell {
-    grid-template-columns: var(--sidebar-width) 1fr;
-  }
-}
-
 @include from($bp-xl) {
+  .filters__form {
+    grid-template-columns: repeat(auto-fit, minmax(var(--grid-min), 1fr));
+  }
   .o-grid {
     gap: var(--space-6);
   }

@@ -76,6 +76,7 @@
   --icon-button-fg: var(--color-on-surface);
   --icon-button-fg-disabled: var(--color-on-surface-variant);
   --icon-button-border: var(--color-border-control);
+  --icon-button-border-hover: var(--color-border-control);
   --icon-button-border-disabled: var(--color-border);
   --icon-button-size: var(--size-touch-target);
 
@@ -94,6 +95,7 @@
 
 .icon-button:hover {
   --icon-button-bg: var(--icon-button-bg-hover);
+  --icon-button-border: var(--icon-button-border-hover);
 }
 
 .icon-button:disabled {
@@ -101,4 +103,16 @@
   --icon-button-fg: var(--icon-button-fg-disabled);
   --icon-button-border: var(--icon-button-border-disabled);
   cursor: not-allowed;
+}
+
+.icon-button--link {
+  text-decoration: none;
+}
+
+.icon-button--active {
+  --icon-button-bg: var(--color-primary);
+  --icon-button-bg-hover: var(--color-primary-hover);
+  --icon-button-fg: var(--color-on-primary);
+  --icon-button-border: var(--color-primary);
+  --icon-button-border-hover: var(--color-primary-hover);
 }

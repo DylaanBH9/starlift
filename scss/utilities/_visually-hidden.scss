@@ -1,3 +1,4 @@
+.visually-hidden,
 .u-visually-hidden {
   position: absolute;
   inline-size: var(--size-hairline);
@@ -9,4 +10,9 @@
 
 .u-ayuda-texto {
   white-space: pre-line;
+}
+
+/* Restaura el cerrado nativo del diálogo: debe vivir en la última capa para vencer al flex de .card. */
+dialog:not([open]) {
+  display: none;
 }

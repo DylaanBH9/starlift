@@ -8,6 +8,7 @@
   --card-padding: var(--space-6);
   --card-gap: var(--space-2);
   --card-shadow: var(--elevation-2);
+  --card-list-color: var(--color-on-surface-mid);
 
   container: card-slot / inline-size;
   display: flex;
@@ -34,8 +35,7 @@
   --card-gap: var(--space-4);
 }
 
-.card--filter,
-.card--sidebar {
+.card--filter {
   --card-padding: var(--space-4);
   --card-gap: var(--space-4);
 }
@@ -43,6 +43,14 @@
 .card--preview,
 .card--selection {
   --card-gap: var(--space-4);
+}
+
+.card__fieldset {
+  display: block;
+}
+
+.card__fieldset-body {
+  clear: inline-start;
 }
 
 .card__header,
@@ -83,6 +91,7 @@
   flex-direction: column;
   gap: var(--space-1);
   margin: 0;
+  color: var(--card-list-color);
 }
 
 .card__footer {
@@ -242,11 +251,5 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-  }
-
-  .card__list {
-    display: block;
-    columns: 2;
-    column-gap: var(--space-6);
   }
 }
