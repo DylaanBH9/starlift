@@ -22,6 +22,15 @@ menu {
   padding-inline-start: var(--space-4);
 }
 
+ul[class],
+menu[class],
+ol.o-stack,
+ol.o-grid,
+ol.o-cluster {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
 img,
 picture,
 video,

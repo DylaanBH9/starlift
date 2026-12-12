@@ -1,6 +1,6 @@
 # Changelog & Registro de Uso de Inteligencia Artificial
 
-Este documento registra el uso transparente de herramientas de IA generativa (Gemini) durante el desarrollo de la **Órbita 1** y la **Órbita 2** para el proyecto **StarLift**.
+Este documento registra el uso transparente de herramientas de IA generativa durante el desarrollo de las **Órbitas 1, 2 y 3** del proyecto **StarLift**.
 
 ---
 
@@ -115,6 +115,52 @@ Este documento registra el uso transparente de herramientas de IA generativa (Ge
 - **Qué devolvió la IA:** El flujo de comprobación de credenciales, la función `renderSesion` y el borrador de la documentación.
 - **Qué se conservó:** El patrón de validación del hito 2 (`novalidate`, validación en `blur`/`input`, `aria-invalid`).
 - **Qué se cambió:** Se reescribió la documentación con el enfoque y las decisiones concretas del proyecto, y se comprobó a mano el flujo completo de entrar, editar y cerrar sesión en el navegador.
+
+---
+
+## ÓRBITA 3 (Maquetación HTML5 + Sass)
+
+### 1. Herramientas utilizadas
+- **Modelo:** SubQ Savant 1.4 Free (OpenCode).
+- **Ámbito de aplicación:** rehacer la capa de estilos de la Órbita 3 (`scss/` y `css/main.css`) con ITCSS, BEM, tokens de Figma, modo oscuro y responsive con `@container`, sin modificar HTML, `img/` ni JavaScript; coordinación de la planificación y la revisión estática con subagentes.
+
+### 2. Registro de prompts e iteraciones (Órbita 3)
+
+#### Iteración 10: Rehacer la capa de estilos conservando el aspecto del SCSS de prueba
+- **Qué se pidió:** reorganizar todo `scss/` en capas ITCSS (`settings`, `tools`, `generic`, `elements`, `objects`, `components`, `utilities`) con `@layer` explícito; mapear 1:1 las variables de Figma del archivo «Entrega Órbita 2» (nodo `670:783`); un parcial por componente con BEM de una sola clase; modo oscuro con `light-dark()`; breakpoints en `rem` con `from($bp)`; al menos una `@container` en la tarjeta; `prefers-reduced-motion`; y compilar `css/main.css` sin errores ni avisos. Los HTML eran contrato de solo lectura.
+- **Qué devolvió la IA:** una arquitectura de 62 archivos SCSS (settings, tools, reset, elementos, 4 objetos, 35 componentes y 4 utilidades), un `main.scss` con el orden `settings, tools, generic, elements, objects, components, utilities`, tokens primitivos y semánticos, tipografía en `rem` con `clamp()`, y el CSS compilado.
+- **Qué se conservó:** todas las clases y la estructura del HTML congelado; la jerarquía visual, proporciones y ritmos del SCSS de prueba; los nombres de clase existentes (`.button`, `.input`, `.card`, `.o-*`, `.u-visually-hidden`…); la paleta y la escala tipográfica del sistema de Figma.
+- **Qué se corrigió:** `blue-600` pasa de `#1d64f2` a `#2563eb` y los grises a los valores de Figma; `radius/lg` de 12 a 16 px; pesos 600/800 sustituidos por 400/700 (los únicos de Figma); `caption` de 13 a 14 px; `space/3` eliminado (no existe en Figma); `elevation-1/3` sustituidos por `elevation-2`; `color/success` pasa de azul a verde tras la revisión; se añade `--color-error-strong` para alcanzar 5.09:1 sobre `surface-subtle`; los estados de input/choice/icon-button reasignan tokens de componente; los enlaces de navegación tienen 44 px de alto.
+- **Archivos afectados:** `scss/**`, `css/main.css`.
+
+#### Iteración 11: Revisión estática y correcciones de contraste, estados y objetivos táctiles
+- **Qué se pidió:** auditar el SCSS y el CSS contra la rúbrica 9–10 (sin editar HTML) y corregir los bloqueantes: nombres de componente frente a Figma, `color/success` en azul, contraste del error sobre superficie sutil y objetivos táctiles menores de 44 px.
+- **Qué devolvió la IA:** un informe con 4 bloqueantes, 5 mayores y 14 menores, además de avisos de HTML fuera de alcance; después, una segunda pasada que verificó las correcciones de contraste (5.09:1), 44 px, estados por token y `gap` inerte.
+- **Qué se conservó:** los nombres de bloque del HTML congelado (`.button`, `.input`, `.tracker-note`), documentando el mapeo con Figma en comentarios; las excepciones `[hidden]` en `utilities` y `:focus-visible` global.
+- **Qué se corrigió:** verde de éxito, rojo de error reforzado, objetivos táctiles, `display:flex` del encabezado de `auth-card`, tokens de estado de `input`, `choice` e `icon-button`, `--hero-columns` y referencias muertas a `ORBITA3.md`.
+- **Archivos afectados:** `scss/settings/_tokens.scss`, `scss/settings/_custom-properties.scss`, `scss/components/**`, `css/main.css`.
+
+> Nota de alcance: los HTML no se han modificado en esta órbita; sus avisos (`href="#"`, falta de «Saltar al contenido», `componentes.html` vacío, errores sin `aria-describedby`) quedan registrados para un turno con permiso de edición de marcado. `ORBITA3.md` no existe todavía, así que no se ha podido actualizar. Los cambios en `js/*`, `db.json`, `AGENTS.md` y `.opencode/` ya estaban en el árbol al iniciar este turno (trabajo previo y configuración del entorno); no forman parte de la maquetación de la Órbita 3.
+
+#### Iteración 12: Cierre completo de la Órbita 3 con permiso de edición de HTML
+- **Qué se pidió:** eliminar `rem()` de Sass y dejar CSS plano con `from($bp)`; comprobar el `clamp()` en `rem`; mover los parciales de layout (`auth-layout`, `detail-layout`, `feed-layout`, `feed-results`, `page-header`, `routine-hero`, `routines`) a `objects/`; emitir las 12 variables de Figma omitidas; unificar nombres BEM entre Figma, SCSS y HTML; cargar Inter 400/700; añadir enlace «Saltar al contenido»; sustituir los `href="#"`; asociar errores de formulario; dejar el validador W3C en 0/0; crear `componentes.html` en claro y oscuro; escribir `ORBITA3.md` y enlazarlo desde `README.md`.
+- **Qué devolvió la IA:** `tools/_functions.scss` eliminado y tokens en `rem` directos; 72 archivos SCSS con los layouts en `objects/` (`shell`, `filters`, `split`, `auth`, `hero`) y `.exercise-name` en su parcial propio; 12 tokens emitidos en `settings/`; en Figma, scopes y sintaxis de código en las 48 variables, `color/success` en verde y componentes renombrados a `Button`, `Input`, `Badge` y `TrackerNote`; HTML con Inter 400/700, skip link, `href` reales, `aria-describedby` en errores y sin `role="list"` redundante; `componentes.html` con dos paneles (`showcase__panel--light/dark`) visibles a la vez; `ORBITA3.md` con la plantilla pedida y enlace en `README.md`. El validador W3C da 0 errores y 0 avisos en las 9 páginas.
+- **Qué se conservó:** las clases de componente y objetos ya en uso (`.button`, `.card`, `.o-container`…), los textos de las pantallas y la jerarquía de encabezados salvo el marketing de `login`/`index`, que pasó a `h2`/`h1` según correspondía con un `h1` único por página.
+- **Qué se corrigió:** B-01 se resolvió renombrando en Figma en vez de en el código; `color/success` ajustado a verde en Figma; los `href="#"` de Privacidad/Términos ahora apuntan a `contacto.html`; «Ver condiciones» es un `<button>`; los títulos de ejercicio en `crear-rutina` son `<h3 class="exercise-name">` (h1 → h2 → h3 sin saltos); la validación local corrigió además el `h1` de `tracker` fuera de `<section>` y los cierres del muestrario. Tras la primera revisión se movieron a `components/` la tipografía de `hero`, `routine-hero`, `page-header`, `routines`, `results` y `auth-intro`; se creó el bloque `.badge` con sus tres variantes; se alineó la sintaxis de los primitivos en Figma a los nombres CSS (`--blue-600`, `--space-4`…); se corrigieron los cierres de `index.html`; los objetivos táctiles de logo, `summary` y enlaces de pie miden 44 px; los `hover` de enlaces reasignan tokens; los grupos de radio usan un solo componente (`.slot`); y `componentes.html` muestra también paneles y estados desactivado/error.
+- **Archivos afectados:** `scss/**` (72 archivos), `css/main.css`, `index.html`, `comunidad.html`, `detalle-rutina.html`, `crear-rutina.html`, `biblioteca.html`, `tracker.html`, `login.html`, `contacto.html`, `componentes.html`, `ORBITA3.md`, `README.md`, `CHANGELOG.md`, y el archivo de Figma (scopes, sintaxis de código, `color/success` y nombres de componentes).
+
+#### Iteración 13: Consolidación al árbol original de parciales a petición del autor
+- **Qué se pidió:** reorganizar `scss/` recuperando la estructura de archivos previa (consultada en el HEAD del repositorio), reducir los 72 archivos a un parcial por componente real, sin perder los requisitos que ya pasan (capas, tokens, oscuro, `@container`, sin `!important` ni selectores por `id`), y sincronizar los HTML solo donde cambie un nombre de clase.
+- **Qué devolvió la IA:** el árbol vuelve a 22 archivos: `settings/`, `generic/`, `elements/` y `objects/` conservan únicamente sus parciales originales, con el resto de reglas redistribuido en ellos (formularios, medios, diálogos, progreso, movimiento y `[hidden]` en `generic/` y `elements/`; layouts de pantalla en `objects/_grid.scss` y `objects/_stack.scss`). En `components/` quedan siete parciales reales (`button`, `input`, `card`, `badge`, `tracker-note`, `navigation`, `section`): `auth-card`, `summary-card`, `filter-panel`, `selection-bar`, `sidebar`, `tracker-preview` y `highlight` pasan a modificadores BEM de `card`, y el grupo del tracker se reparte entre `card`, `badge` y `tracker-note`. `css/main.css` recompilado (23.397 bytes), sin warnings; validador W3C local 0/0 en las 9 páginas.
+- **Qué se conservó:** el aspecto visual (los modificadores de tarjeta reasignan los mismos tokens de superficie, radio, padding y gap), los tokens de Figma con `light-dark()`, `rem` y `clamp()`, la `@container` de la tarjeta, `prefers-reduced-motion` y los objetivos de 44 px.
+- **Qué se corrigió:** al fusionar, el pie del tracker pasó a `card__footer-row` (sigue en fila con `space-between`) y el pie de la vista previa a `card__preview-footer` (gap de 4 px), para no alterar el ritmo original.
+- **Archivos afectados:** `scss/**` (22 archivos), `css/main.css`, los 9 HTML (solo clases fusionadas) y `ORBITA3.md`.
+
+#### Iteración 14: Viñetas junto a botones y tarjetas en listas con clase
+- **Qué se pidió:** corregir los marcadores (`::marker`) que aparecían junto a botones y tarjetas dentro de `<ul>` con clases de layout o componente (portada y editor de rutina) sin modificar ningún HTML, sustituyendo el selector restringido por `ul[class]` con `list-style: none` y `padding-inline-start: 0` en la capa correspondiente, sin eliminar la numeración de los `<ol>` de ejercicios de las tarjetas, y comprobando la disposición de los botones del hero en la portada contra el nodo `670:783` de Figma.
+- **Qué devolvió la IA:** en `scss/generic/_reset.scss` (capa `generic`), la regla `ul[class], menu[class], ol.o-stack, ol.o-grid, ol.o-cluster { list-style: none; padding-inline-start: 0; }`. Los `<ol>` de ejercicios de las tarjetas (`ol.card__list`, sin clase de layout) conservan su numeración `decimal`. En Figma, los botones del hero («Empieza gratis» e «Iniciar sesión», marco «Propuesta y acceso») están en columna vertical a ancho completo tanto en escritorio como en móvil, igual que el `menu.hero__actions.o-stack` actual; ajusté su separación a `--space-6` (24 px del mockup). Comprobación en navegador: `list-style-type: none` en el hero y en la navegación lateral del editor, `decimal` en los ejercicios, sin desbordamiento.
+- **Qué se conservó:** todo el marcado (el diff de los HTML es idéntico antes y después de este ajuste; provienen de la Iteración 12, aún sin commitear), la numeración de los `<ol>` de ejercicios y la disposición en columna del hero.
+- **Archivos afectados:** `scss/generic/_reset.scss`, `scss/objects/_cluster.scss`, `css/main.css` (23.492 bytes, compilado sin errores ni avisos) y `CHANGELOG.md`.
 
 ---
 
