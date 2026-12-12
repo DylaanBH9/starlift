@@ -1,0 +1,68 @@
+.hero__eyebrow {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.hero__title {
+  font: var(--font-display);
+}
+
+.hero__description {
+  max-inline-size: var(--measure);
+  color: var(--color-on-surface-variant);
+}
+
+.auth__eyebrow {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.auth__title {
+  font: var(--font-display);
+}
+
+.auth__description {
+  max-inline-size: var(--measure);
+  color: var(--color-on-surface-variant);
+}
+
+.auth__pillars {
+  font: var(--font-label);
+}
+
+.page-header__subtitle {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.routines__title {
+  font: var(--font-heading-2);
+}
+
+.routines__subtitle {
+  color: var(--color-on-surface-variant);
+}
+
+.routine-hero__tag {
+  font: var(--font-label);
+  color: var(--color-on-surface);
+}
+
+.routine-hero__author {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.routine-hero__meta {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.results__count {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}

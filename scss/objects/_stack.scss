@@ -1,5 +1,31 @@
 .o-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--stack-gap, var(--space-4));
+  gap: var(--space-4);
+}
+
+.auth__intro {
+  gap: var(--space-2);
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.routines__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.routine-hero {
+  gap: var(--space-2);
+}
+
+.tracker-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }

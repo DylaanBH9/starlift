@@ -1,58 +1,44 @@
-@use "../tools/functions" as *;
+// Primitivos de Figma (colección «Primitivos»).
+// Sintaxis de código alineada con Figma (Órbita 3).
+:root {
+  // Color
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-900: #1e3a8a;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-400: #9ca3af;
+  --gray-600: #4b5563;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  --gray-950: #030712;
+  --white: #ffffff;
+  --amber-300: #fde047;
+  --amber-400: #facc15;
+  --green-300: #86efac;
+  --green-700: #15803d;
+  --red-300: #fca5a5;
+  --red-600: #dc2626;
 
-$primitives: (
-        "blue-200": #bfdbfe,
-        "blue-600": #1d64f2,
-        "white":    #ffffff,
-        "gray-50":  #f8fafc,
-        "gray-100": #f1f5f9,
-        "gray-200": #e2e8f0,
-        "gray-400": #94a3b8,
-        "gray-600": #475569,
-        "gray-800": #1e293b,
-        "gray-900": #0f172a,
-        "red-300":  #fca5a5,
-        "red-600":  #dc2626
-);
+  // Espaciado
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
 
-$semantic: (
-        "primary":            ("blue-600", "blue-200"),
-        "on-primary":         ("white",    "gray-900"),
-        "surface":            ("gray-50",  "gray-900"),
-        "on-surface":         ("gray-900", "white"),
-        "on-surface-variant": ("gray-600", "gray-400"),
-        "surface-subtle":     ("gray-100", "gray-800"),
-        "border":             ("gray-200", "gray-800"),
-        "error":              ("red-600",  "red-300"),
-        "on-error-2":         ("white",    "gray-900"),
-        "success":            ("blue-600", "blue-200"),
-        "on-success":         ("blue-600", "blue-200"),
-        "warning":            ("blue-600", "blue-200"),
-        "on-warning":         ("blue-600", "blue-200")
-);
-
-// 3. Espaciados (en rem)
-$spaces: (
-        "1": rem(4px),
-        "2": rem(8px),
-        "3": rem(12px),
-        "4": rem(16px),
-        "6": rem(24px),
-        "8": rem(32px),
-        "12": rem(48px)
-);
-
-// 4. Radios
-$radii: (
-        "sm": rem(4px),
-        "md": rem(8px),
-        "lg": rem(12px),
-        "full": 9999px
-);
-
-// 5. Elevación
-$elevations: (
-        "1": 0 1px 3px rgb(0 0 0 / 10%),
-        "2": 0 4px 12px rgb(0 0 0 / 12%),
-        "3": 0 10px 25px rgb(0 0 0 / 18%)
-);
+  // Radios
+  --radius-none: 0;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+}

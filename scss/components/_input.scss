@@ -1,0 +1,175 @@
+.field {
+  --field-gap: var(--space-2);
+  --field-label-color: var(--color-primary);
+  --field-hint-color: var(--color-on-surface-variant);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-gap);
+}
+
+.field__label {
+  font: var(--font-label);
+  color: var(--field-label-color);
+}
+
+.field__hint {
+  font: var(--font-caption);
+  color: var(--field-hint-color);
+}
+
+.field--error {
+  --field-label-color: var(--color-error-strong);
+}
+
+.field__hint:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  text-decoration: underline;
+}
+
+.field__hint--action {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--field-hint-color);
+  cursor: pointer;
+}
+
+.input {
+  --input-bg: var(--color-surface);
+  --input-fg: var(--color-on-surface);
+  --input-border: var(--color-border-control);
+  --input-border-hover: var(--color-primary);
+  --input-border-focus: var(--color-primary);
+  --input-border-error: var(--color-error);
+  --input-bg-disabled: var(--color-surface-subtle);
+  --input-fg-disabled: var(--color-on-surface-variant);
+  --input-radius: var(--radius-sm);
+  --input-padding-block: var(--space-2);
+  --input-padding-inline: var(--space-4);
+  --input-min-size: var(--size-touch-target);
+
+  inline-size: 100%;
+  min-block-size: var(--input-min-size);
+  padding: var(--input-padding-block) var(--input-padding-inline);
+  border: var(--border-width) solid var(--input-border);
+  border-radius: var(--input-radius);
+  background-color: var(--input-bg);
+  color: var(--input-fg);
+}
+
+.input:hover {
+  --input-border: var(--input-border-hover);
+}
+
+.input:focus-visible {
+  --input-border: var(--input-border-focus);
+}
+
+.input--error {
+  --input-border: var(--input-border-error);
+}
+
+.input:user-invalid {
+  --input-border: var(--input-border-error);
+}
+
+.input:disabled {
+  --input-bg: var(--input-bg-disabled);
+  --input-fg: var(--input-fg-disabled);
+  cursor: not-allowed;
+}
+
+.choice {
+  --choice-accent: var(--color-primary);
+  --choice-outline-error: var(--color-error);
+  --choice-gap: var(--space-2);
+  --choice-min-size: var(--size-touch-target);
+  --choice-control-size: var(--size-control);
+
+  display: flex;
+  align-items: center;
+  gap: var(--choice-gap);
+  min-block-size: var(--choice-min-size);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.choice__control {
+  inline-size: var(--choice-control-size);
+  block-size: var(--choice-control-size);
+  margin: 0;
+  accent-color: var(--choice-accent);
+}
+
+.choice__control:user-invalid {
+  outline: var(--border-width-strong) solid var(--choice-outline-error);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.choice__control:disabled {
+  cursor: not-allowed;
+}
+
+.slot {
+  --slot-bg: var(--color-surface);
+  --slot-border: var(--color-border-control);
+  --slot-border-hover: var(--color-primary);
+  --slot-radius: var(--radius-md);
+  --slot-padding-block: var(--space-2);
+  --slot-padding-inline: var(--space-4);
+  --slot-min-size: var(--size-touch-target);
+  --slot-control-size: var(--size-control);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--slot-min-size);
+  padding: var(--slot-padding-block) var(--slot-padding-inline);
+  border: var(--border-width) solid var(--slot-border);
+  border-radius: var(--slot-radius);
+  background-color: var(--slot-bg);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.slot:hover {
+  --slot-border: var(--slot-border-hover);
+}
+
+.slot:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.slot__input {
+  inline-size: var(--slot-control-size);
+  block-size: var(--slot-control-size);
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.slot__input:disabled {
+  cursor: not-allowed;
+}
+
+.form-error {
+  --form-error-color: var(--color-error-strong);
+
+  font: var(--font-caption-bold);
+  color: var(--form-error-color);
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.note {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}

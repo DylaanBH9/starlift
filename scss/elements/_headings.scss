@@ -1,13 +1,46 @@
-h1, h2, h3 {
+h1,
+h2,
+h3,
+h4 {
   margin: 0;
   text-wrap: balance;
 }
 
-h1 { font: var(--font-heading-1); }
-h2 { font: var(--font-heading-2); }
-h3 { font: var(--font-heading-3); }
+h1 {
+  font: var(--font-heading-1);
+}
+
+h2 {
+  font: var(--font-heading-2);
+}
+
+h3 {
+  font: var(--font-heading-3);
+}
+
+h4 {
+  font: var(--font-caption-bold);
+}
 
 p {
   margin: 0;
   text-wrap: pretty;
+}
+
+small {
+  font: var(--font-caption);
+}
+
+dl,
+dd {
+  margin: 0;
+}
+
+dt {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+dd {
+  font: var(--font-heading-2);
 }

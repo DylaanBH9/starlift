@@ -1,0 +1,23 @@
+.tracker-note {
+  --tracker-note-bg: var(--color-surface);
+  --tracker-note-accent: var(--color-primary);
+  --tracker-note-radius: var(--radius-md);
+  --tracker-note-padding: var(--space-4);
+
+  padding: var(--tracker-note-padding);
+  border-inline-start: var(--border-width-accent) solid var(--tracker-note-accent);
+  border-radius: var(--tracker-note-radius);
+  background-color: var(--tracker-note-bg);
+}
+
+.tracker-note__summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  font: var(--font-label);
+  color: var(--color-primary);
+}
+
+.tracker-note__text {
+  margin-block-start: var(--space-2);
+}

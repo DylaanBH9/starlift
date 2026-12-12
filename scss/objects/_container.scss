@@ -1,4 +1,9 @@
 .o-container {
-  width: min(100% - 2 * var(--space-4), 75rem);
+  inline-size: min(100% - 2 * var(--space-4), var(--container-max));
   margin-inline: auto;
+}
+
+.main {
+  gap: var(--space-12);
+  padding-block: var(--space-8);
 }

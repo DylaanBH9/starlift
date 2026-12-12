@@ -3,3 +3,38 @@ body {
   background-color: var(--color-surface);
   color: var(--color-on-surface);
 }
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+dialog {
+  inline-size: min(100% - 2 * var(--space-4), var(--dialog-max));
+  margin: auto;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background-color: var(--color-scrim);
+}
+
+progress {
+  inline-size: 100%;
+  accent-color: var(--color-primary);
+}
+
+summary {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--duration-reduced);
+    animation-iteration-count: 1;
+    transition-duration: var(--duration-reduced);
+    scroll-behavior: auto;
+  }
+}

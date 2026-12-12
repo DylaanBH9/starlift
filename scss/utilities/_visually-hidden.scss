@@ -1,5 +1,12 @@
-@use "../tools/mixins" as *;
-
 .u-visually-hidden {
-  @include visually-hidden;
+  position: absolute;
+  inline-size: var(--size-hairline);
+  block-size: var(--size-hairline);
+  overflow: hidden;
+  clip-path: inset(var(--clip-inset-hidden));
+  white-space: nowrap;
+}
+
+.u-ayuda-texto {
+  white-space: pre-line;
 }

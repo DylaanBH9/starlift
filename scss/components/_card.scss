@@ -1,0 +1,252 @@
+@use "../settings/breakpoints" as *;
+
+.card {
+  --card-bg: var(--color-surface-subtle);
+  --card-border-color: var(--color-border);
+  --card-border-width: var(--border-width);
+  --card-radius: var(--radius-md);
+  --card-padding: var(--space-6);
+  --card-gap: var(--space-2);
+  --card-shadow: var(--elevation-2);
+
+  container: card-slot / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: var(--card-padding);
+  border: var(--card-border-width) solid var(--card-border-color);
+  border-radius: var(--card-radius);
+  background-color: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.card--featured {
+  --card-border-color: var(--color-primary);
+  --card-border-width: var(--border-width-strong);
+}
+
+.card--auth {
+  --card-radius: var(--radius-lg);
+}
+
+.card--highlight {
+  --card-radius: var(--radius-lg);
+  --card-gap: var(--space-4);
+}
+
+.card--filter,
+.card--sidebar {
+  --card-padding: var(--space-4);
+  --card-gap: var(--space-4);
+}
+
+.card--preview,
+.card--selection {
+  --card-gap: var(--space-4);
+}
+
+.card__header,
+.card__header-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.card__title {
+  font: var(--font-heading-3);
+}
+
+.card__title--auth,
+.card__title--filter,
+.card__title--highlight,
+.card__title--preview {
+  font: var(--font-heading-2);
+}
+
+.card__tag {
+  font: var(--font-label);
+  color: var(--color-on-surface);
+}
+
+.card__author {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.card__meta {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.card__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card__link {
+  text-decoration: none;
+}
+
+.card__action-link {
+  --card-action-link-color: var(--color-on-surface);
+  --card-action-link-color-hover: var(--color-primary);
+  --card-action-link-decoration: none;
+  --card-action-link-decoration-hover: underline;
+
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  font: var(--font-label);
+  color: var(--card-action-link-color);
+  text-decoration: var(--card-action-link-decoration);
+}
+
+.card__action-link:hover {
+  --card-action-link-color: var(--card-action-link-color-hover);
+  --card-action-link-decoration: var(--card-action-link-decoration-hover);
+}
+
+.card__subtitle {
+  margin-block-start: var(--space-1);
+  color: var(--color-on-surface-variant);
+}
+
+.card__mode {
+  gap: var(--space-2);
+}
+
+.card__forgot {
+  --card-forgot-color: var(--color-on-surface);
+  --card-forgot-color-hover: var(--color-primary);
+  --card-forgot-decoration: none;
+  --card-forgot-decoration-hover: underline;
+
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  font: var(--font-label);
+  color: var(--card-forgot-color);
+  text-decoration: var(--card-forgot-decoration);
+}
+
+.card__forgot:hover {
+  --card-forgot-color: var(--card-forgot-color-hover);
+  --card-forgot-decoration: var(--card-forgot-decoration-hover);
+}
+
+.card__stats {
+  font: var(--font-label);
+}
+
+.card__hint {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.card__selection-label {
+  font: var(--font-label);
+}
+
+.card__eyebrow {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.card__note {
+  padding: var(--space-4);
+  border-inline-start: var(--border-width-accent) solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.card__note-toggle {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  font: var(--font-label);
+  color: var(--color-primary);
+}
+
+.card__note-text {
+  margin-block-start: var(--space-2);
+}
+
+.card__sets {
+  font: var(--font-label);
+}
+
+.card__caption {
+  font: var(--font-caption);
+  color: var(--color-on-surface-variant);
+}
+
+.card__text {
+  max-inline-size: var(--measure);
+  color: var(--color-on-surface-variant);
+}
+
+.card__exercise-name {
+  font: var(--font-heading-3);
+}
+
+.card__set-count {
+  font: var(--font-heading-2);
+}
+
+.card__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.card__timer {
+  font: var(--font-heading-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.card__preview-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.card__footer-row {
+  justify-content: space-between;
+}
+
+.card__footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+}
+
+@container card-slot (min-width: #{$container-card}) {
+  .card__header-block {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .card__footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .card__list {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-6);
+  }
+}

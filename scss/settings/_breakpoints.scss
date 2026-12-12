@@ -1,7 +1,8 @@
-@use "../tools/functions" as *;
+// Anchos justificados por persona/dispositivo (ver CHANGELOG.md, Órbita 3):
+// md: móvil grande o tablet; lg: portátil pequeño de Kevin; xl: escritorio de 1280.
+$bp-md: 48rem;
+$bp-lg: 64rem;
+$bp-xl: 80rem;
 
-$breakpoints: (
-        "sm": rem(576px),
-        "md": rem(768px),
-        "lg": rem(1024px)
-);
+// Umbral de la container query de .card (no es un ancho de viewport).
+$container-card: 30rem;
