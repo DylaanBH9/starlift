@@ -1,17 +1,17 @@
 # StarLift — Gym Tracker
 
 - **Aplicación publicada:** https://dylaanbh9.github.io/starlift/
-- **Órbita 3 (maquetación):** [ORBITA3.md](./ORBITA3.md) · [Página de componentes](./componentes.html)
+- **Órbita 3 (maquetación):** [ORBITA3.md](./ORBITA3.md) · [Página de componentes](https://dylaanbh9.github.io/starlift/componentes.html)
 
 Aplicación web para el seguimiento de entrenamientos de fuerza e hipertrofia. Permite compartir rutinas con notas técnicas fijadas y ejecutar los entrenamientos sin distracciones.
 
-- **Demo en GitHub Pages:** https://dylaanbh9.github.io/starlift/ (a partir del hito 3 la demo necesita la API local en marcha; sin `npm run api` las vistas muestran el aviso de error de conexión)
+- **Demo en GitHub Pages:** https://dylaanbh9.github.io/starlift/ (la versión publicada lee `db.json` y guarda los cambios en `localStorage`, sin servidor; en local se usa json-server con `npm run api` y, si no responde, la página cae al mismo modo estático)
 
 ---
 
 ## Cómo poner en marcha el proyecto
 
-A partir del hito 3 los datos ya no están en el código ni en `localStorage`: los sirve una API REST falsa montada con **json-server** desde el fichero `db.json`.
+Los datos viven en el fichero `db.json` de la raíz. En local los sirve una API REST falsa montada con **json-server**; en la versión publicada en GitHub Pages no hay servidor Node, así que la página carga `db.json` con `fetch` en ruta relativa y persiste altas, ediciones y borrados en `localStorage` (clave `starlift_datos_v1`).
 
 1. **Instalar las dependencias** (solo la primera vez):
 
@@ -29,7 +29,7 @@ A partir del hito 3 los datos ya no están en el código ni en `localStorage`: l
 
 3. **Abrir la web** en otra terminal o con Live Server (VS Code): servir la carpeta del proyecto (por ejemplo con la extensión *Live Server*) y abrir `index.html`.
 
-> ⚠️ La web necesita las dos cosas a la vez: json-server en el puerto 3000 y la página servida por Live Server. Si paramos `npm run api`, la app avisa con un mensaje de error en lugar de quedarse colgada.
+> En local la página intenta primero json-server en el puerto 3000; si no responde, continúa en modo estático con `db.json` y `localStorage`, así que verás tus cambios solo en ese navegador. La demo de GitHub Pages funciona siempre en ese modo estático, sin servidor encendido.
 
 ---
 
