@@ -1,5 +1,8 @@
 # StarLift — Gym Tracker
 
+- **Aplicación publicada:** https://dylaanbh9.github.io/starlift/
+- **Órbita 3 (maquetación):** [ORBITA3.md](./ORBITA3.md) · [Página de componentes](./componentes.html)
+
 Aplicación web para el seguimiento de entrenamientos de fuerza e hipertrofia. Permite compartir rutinas con notas técnicas fijadas y ejecutar los entrenamientos sin distracciones.
 
 - **Demo en GitHub Pages:** https://dylaanbh9.github.io/starlift/ (a partir del hito 3 la demo necesita la API local en marcha; sin `npm run api` las vistas muestran el aviso de error de conexión)
