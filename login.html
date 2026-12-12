@@ -99,7 +99,8 @@
 
                 <!-- HITO 3: al editar un usuario este grupo se oculta, porque
                      la contraseña nunca se guarda y no hay nada que pedir -->
-                <div class="o-stack" id="reg-password-group">
+                <fieldset class="o-stack" id="reg-password-group">
+                    <legend class="u-visually-hidden">Contraseña</legend>
                     <p class="field">
                         <label class="field__label" for="reg-password">Contraseña</label>
                         <input class="input" type="password" id="reg-password" name="password" required minlength="8" aria-describedby="hint-reg-password error-reg-password" autocomplete="new-password">
@@ -117,7 +118,7 @@
                         <input class="choice__control" type="checkbox" id="reg-show-password">
                         Mostrar contraseñas
                     </label>
-                </div>
+                </fieldset>
 
                 <p class="field">
                     <label class="field__label" for="reg-fecha-nacimiento">Fecha de nacimiento</label>
@@ -152,7 +153,7 @@
     <section class="o-stack" aria-labelledby="titulo-usuarios">
         <header class="page-header">
             <h2 id="titulo-usuarios">Usuarios</h2>
-            <p id="usuarios-count" class="results__count">0 usuarios registrados</p>
+            <output id="usuarios-count" class="results__count">0 usuarios registrados</output>
             <p id="usuarios-estado" class="form-error" aria-live="polite"></p>
         </header>
         <ul id="usuarios-list" class="o-grid"></ul>

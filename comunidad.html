@@ -52,6 +52,7 @@
             <aside class="card card--filter o-stack" aria-labelledby="filters-heading">
                 <h2 class="card__title card__title--filter" id="filters-heading">Filtros</h2>
 
+                <search>
                 <form class="filters__form">
                     <p class="field">
                         <label class="field__label" for="search-routine">Buscar rutinas o ejercicios</label>
@@ -85,12 +86,13 @@
                         </select>
                     </p>
                 </form>
+                </search>
 
                 <p class="note">Selecciona una rutina para consultar sus detalles.</p>
             </aside>
 
             <section class="results o-stack" aria-label="Resultados de rutinas">
-                <p class="results__count" id="rutinas-count" aria-live="polite"></p>
+                <output class="results__count" id="rutinas-count" aria-live="polite"></output>
 
                 <ul class="o-stack" id="rutinas-list"></ul>
 
