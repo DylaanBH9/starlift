@@ -171,6 +171,13 @@ Este documento registra el uso transparente de herramientas de IA generativa dur
 - **Qué se cambió:** La demo publicada ya no necesita un servidor encendido; sus cambios quedan en el `localStorage` del navegador de cada visitante y el `db.json` del repositorio no se toca al navegar.
 - **Archivos afectados:** `js/almacen.js`, `README.md`, `ORBITA3.md` y `CHANGELOG.md`.
 
+#### Iteración 18: Diálogo del muestrario en flujo y contraste por panel
+- **Qué se pidió:** Corregir el diálogo de condiciones de `componentes.html` para que su muestra con `open` dejara de montarse sobre las tarjetas anteriores, sin romper el modal real de `login.html`, y corregir el contraste del muestrario claro cuando el navegador está en oscuro, manteniendo `light-dark()` solo en `settings/`, compilando, validando y cerrando con commit y push.
+- **Qué devolví:** Añadí el modificador `.card--inline` (`position: static; inset: auto; margin: 0`) en `scss/components/_card.scss` y lo apliqué a las dos muestras de diálogo de `componentes.html`; el diálogo de `login.html` conserva su cerrado nativo, su centrado y su `::backdrop` con el token de scrim. Centralicé los semánticos con `light-dark()` en un mixin local de `scss/settings/_custom-properties.scss` y los re-declaré sobre `.showcase__panel--light` y `.showcase__panel--dark`, para que cada panel resuelva los tokens con su propio `color-scheme` en lugar de heredar los ya fijados en `:root`. Medí los pares del diálogo, las tarjetas y la nota técnica por encima de 4,5:1 en ambos paneles y recompilé `css/main.css` sin avisos.
+- **Qué se conservó:** El comportamiento modal de `login.html`, la estructura de los dos muestrarios y los valores de los tokens.
+- **Qué se cambió:** La muestra de diálogo ahora ocupa su hueco en el flujo del panel claro y del oscuro, y el texto del panel claro ya no hereda los valores oscuros resueltos en `:root`.
+- **Archivos afectados:** `componentes.html`, `scss/components/_card.scss`, `scss/settings/_custom-properties.scss`, `css/main.css` y `CHANGELOG.md`.
+
 ---
 
 ## 3. Declaración de Autoría

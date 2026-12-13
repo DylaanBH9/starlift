@@ -45,6 +45,13 @@
   --card-gap: var(--space-4);
 }
 
+// Muestra del diálogo en el muestrario: flujo normal, sin centrado modal.
+.card--inline {
+  position: static;
+  inset: auto;
+  margin: 0;
+}
+
 .card__fieldset {
   display: block;
 }

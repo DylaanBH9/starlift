@@ -1,7 +1,9 @@
-:root {
-  color-scheme: light dark;
-
-  // Semánticos (colección «Semánticos» de Figma, modos Light y Dark)
+// Semánticos (colección «Semánticos» de Figma, modos Light y Dark).
+// Los declaro en un mixin local para re-declararlos sobre los paneles del
+// muestrario: si solo vivieran en :root, light-dark() se resolvería con el
+// esquema del sistema y el bloque claro heredaría texto oscuro ya fijado
+// (o al revés en el oscuro) aunque el panel fuerce su color-scheme.
+@mixin semantic-tokens {
   --color-primary: light-dark(var(--oxido-600), var(--oxido-200));
   --color-on-primary: light-dark(var(--blanco), var(--arena-950));
   --color-surface: light-dark(var(--arena-50), var(--arena-950));
@@ -30,6 +32,12 @@
     color-mix(in srgb, var(--arena-950) 80%, transparent)
   );
   --color-focus: var(--color-primary);
+}
+
+:root {
+  color-scheme: light dark;
+
+  @include semantic-tokens;
 
   // Tipografía (Barlow 400/700, estilos de texto de Figma)
   --font-family-base: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -70,4 +78,12 @@
   --z-index-skip: 10;
   --clip-inset-hidden: 50%;
   --clip-inset-focus: -0.0625rem;
+}
+
+// Los paneles del muestrario fuerzan su esquema en utilities/; al
+// re-declarar aquí los semánticos, light-dark() se resuelve dentro de cada
+// panel y no queda fijado por el esquema del sistema en :root.
+.showcase__panel--light,
+.showcase__panel--dark {
+  @include semantic-tokens;
 }
