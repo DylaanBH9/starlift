@@ -57,9 +57,4 @@
 
 Registré los cierres en `CHANGELOG.md` (Iteraciones 10 a 17). El diálogo de condiciones se oculta cerrado desde `utilities/` (`dialog:not([open])`) para que el `flex` de `.card` no lo deje visible bajo el pie, y el filtro de origen de Biblioteca es un `select` como el de ordenación (el JS no leía los radios anteriores).
 
-Dejo pendientes:
-
-- **En Figma:** la poda de variables sin uso ya está hecha (quedan 32 primitivos y 17 semánticos, todos con consumidor en código).
-- **Para DWEC:** los controles dinámicos que hoy son maqueta (los filtros de Biblioteca, las acciones de Crear rutina, el botón de serie completada del tracker y la campana de notificaciones), la ocultación de «Registrarse» cuando hay sesión iniciada, el enlace «Saltar al contenido» en las pantallas que renderice JS y la aplicación de `.input--error`/`.field--error` desde JS junto a `aria-invalid="true"` (el CSS ya existe).
-
 Los avisos W3C de las 9 páginas están en 0 errores y 0 avisos.
