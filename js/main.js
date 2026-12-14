@@ -1,11 +1,3 @@
-const enlacesNavegacion = [
-    { texto: 'Inicio', href: '' },
-    { texto: 'Explorar', href: 'comunidad.html' },
-    { texto: 'Crear Rutina', href: 'crear-rutina.html' },
-    { texto: 'Biblioteca', href: 'biblioteca.html' },
-    { texto: 'Mi Perfil', href: '' },
-];
-
 import {
     obtenerTodos,
     obtenerPorId,
@@ -33,7 +25,6 @@ import {
 } from './validacion.js';
 import {
     marcarNavegacionActiva,
-    renderNavegacion,
     renderListadoRutinas,
     renderDetalleRutina,
     renderEstado,
@@ -42,11 +33,7 @@ import {
     renderUsuarios,
     renderMensajes,
 } from './ui.js';
-
-const contenedorNav = document.querySelector('#side-nav-list');
-const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
-renderNavegacion(enlacesNavegacion, contenedorNav, rutaActual);
-marcarNavegacionActiva();
+import { Enrutador } from './enrutador.js';
 
 // HITO 3 · Sesión simulada
 
@@ -55,11 +42,16 @@ function actualizarCabecera() {
 }
 actualizarCabecera();
 
+// En la shell SPA el enrutador manda; en las páginas antiguas aún sin
+// migrar vale null y el comportamiento anterior se conserva.
+let enrutador = null;
+
 document.addEventListener('click', (e) => {
     if (!e.target.closest('#btn-cerrar-sesion')) return;
 
     borrarSesion();
     actualizarCabecera();
+    enrutador?.navegar('/', { replace: true });
 });
 
 // HITO 1 + 3
@@ -108,20 +100,63 @@ async function cargarRutinas() {
     }
 }
 
-if (contenedorListado && templateTarjeta) {
-    cargarRutinas();
+const formFiltros = document.querySelector('.filters__form');
+
+function iniciarComunidad() {
+    if (!contenedorListado || !templateTarjeta) return () => {};
 
     let temporizador = null;
-    if (inputBuscar) {
-        inputBuscar.addEventListener('input', () => {
-            clearTimeout(temporizador);
-            temporizador = setTimeout(cargarRutinas, 300);
-        });
-    }
 
+    const alEscribir = () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(cargarRutinas, 300);
+    };
+    const alEnviar = (e) => e.preventDefault();
+
+    inputBuscar?.addEventListener('input', alEscribir);
     [selectCategoria, selectNivel, selectOrden].forEach((select) => {
-        if (select) select.addEventListener('change', cargarRutinas);
+        select?.addEventListener('change', cargarRutinas);
     });
+    formFiltros?.addEventListener('submit', alEnviar);
+
+    cargarRutinas();
+
+    return () => {
+        clearTimeout(temporizador);
+        inputBuscar?.removeEventListener('input', alEscribir);
+        [selectCategoria, selectNivel, selectOrden].forEach((select) => {
+            select?.removeEventListener('change', cargarRutinas);
+        });
+        formFiltros?.removeEventListener('submit', alEnviar);
+    };
+}
+
+// HITO 4 · Enrutador SPA: solo actúa en la shell (index.html con vistas);
+// en las páginas antiguas aún sin migrar el listado se inicia como antes.
+if (document.querySelector('[data-vista="portada"]')) {
+    enrutador = new Enrutador(
+        [
+            {
+                ruta: '/',
+                vista: 'portada',
+                requiereSesion: false,
+                titulo: 'Starlift · Entrena sin dudas',
+            },
+            {
+                ruta: '/comunidad',
+                vista: 'comunidad',
+                requiereSesion: false,
+                titulo: 'Rutinas de la comunidad · Starlift',
+                iniciar: iniciarComunidad,
+            },
+            { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
+        ],
+        (ruta) => marcarNavegacionActiva(ruta),
+    );
+    enrutador.iniciar();
+} else {
+    marcarNavegacionActiva();
+    iniciarComunidad();
 }
 
 // HITO 1 + 3 · Detalle de rutina: se pide al servidor solo la rutina pedida
@@ -546,6 +581,15 @@ if (formContacto) {
             telefono.dataset.tocado = '1';
             mostrarError(telefono, validarTelefono(telefono.value, { required: telefono.required }));
         }
+    });
+
+    email.addEventListener('change', () => {
+        const correo = email.value.trim();
+        if (validarEmail(correo, { required: true })) return;
+
+        const previa = leerCookie('starlift_contacto');
+        const nombreGuardado = nombre.value.trim() || previa?.nombre || '';
+        guardarCookie('starlift_contacto', { nombre: nombreGuardado, email: correo }, 30);
     });
 
     listaMensajes.addEventListener('click', async (e) => {

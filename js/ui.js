@@ -1,41 +1,18 @@
-export function marcarNavegacionActiva() {
-    const rutaActual = window.location.pathname.split('/').pop() || 'index.html';
+export function marcarNavegacionActiva(ruta) {
+    // En la SPA manda la ruta hash del enrutador; sin argumento (páginas
+    // antiguas aún sin migrar) se conserva el comportamiento por pathname.
+    const rutaActual = ruta ?? window.location.pathname.split('/').pop() ?? 'index.html';
     const enlaces = document.querySelectorAll('header nav a');
 
     enlaces.forEach((enlace) => {
         const href = enlace.getAttribute('href');
-        if (href === rutaActual) {
+        if (href === rutaActual || href === `#${rutaActual}`) {
             enlace.setAttribute('aria-current', 'page');
         } else {
             enlace.removeAttribute('aria-current');
         }
     });
 }
-
-export function renderNavegacion(enlaces, contenedor, rutaActual) {
-    if (!contenedor) return;
-
-    contenedor.replaceChildren();
-
-    enlaces.forEach((item) => {
-        const li = document.createElement('li');
-        const enlace = document.createElement('a');
-        const esActiva = esEnlaceActivo(rutaActual, item.href);
-
-        enlace.href = item.href;
-        enlace.textContent = item.texto;
-        enlace.className = esActiva ? 'button button--block' : 'button button--secondary button--block';
-
-        if (esActiva) {
-            enlace.setAttribute('aria-current', 'page');
-        }
-
-        li.append(enlace);
-        contenedor.append(li);
-    });
-}
-
-function esEnlaceActivo(rutaActual, rutaNav){ return rutaNav === rutaActual}
 
 // Estado visible para el usuario mientras llega la respuesta ("Cargando…")
 // o cuando falla el servidor (el mensaje de error que lanza almacen.js)
@@ -85,7 +62,7 @@ export function renderListadoRutinas(rutinas, categorias, contenedor, template, 
         clon.querySelector('.card__meta').textContent = `${rutina.valoracion}/5 (${rutina.totalValoraciones} valoraciones) · ${rutina.guardados} guardados`;
 
         const enlaceDetalle = clon.querySelector('.card__link');
-        enlaceDetalle.href = `detalle-rutina.html?id=${rutina.id}`;
+        enlaceDetalle.href = `detalle-rutina.html?id=${encodeURIComponent(rutina.id)}`;
 
         contenedor.append(clon);
     });
