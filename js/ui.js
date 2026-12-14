@@ -262,7 +262,7 @@ export function renderSesion(sesion) {
 
     if (!sesion) {
         const enlace = document.createElement('a');
-        enlace.href = document.querySelector('[data-vista="portada"]') ? '#/login' : 'login.html';
+        enlace.href = '#/login';
         enlace.className = 'button button--secondary';
         enlace.textContent = 'Iniciar sesión';
         slot.append(enlace);
@@ -270,7 +270,7 @@ export function renderSesion(sesion) {
     }
 
     const badge = document.createElement('a');
-    badge.href = document.querySelector('[data-vista="portada"]') ? '#/biblioteca' : 'biblioteca.html';
+    badge.href = '#/biblioteca';
     badge.className = 'user-badge';
     badge.textContent = `@${sesion.usuario}`;
 

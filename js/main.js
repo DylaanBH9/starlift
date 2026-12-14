@@ -105,7 +105,7 @@ async function cargarRutinas(esVigente = () => true) {
     }
 }
 
-const formFiltros = document.querySelector('.filters__form');
+const formFiltros = document.querySelector('[data-vista="comunidad"] .filters__form');
 
 function iniciarComunidad(contexto) {
     if (!contenedorListado || !templateTarjeta) return () => {};
@@ -1331,7 +1331,7 @@ function conectarFormulario(form, camposYReglas, onValido) {
     return limpiarEstado;
 }
 
-// HITO 2 + 3 · Acceso, registro y gestión de usuarios (login.html)
+// HITO 2 + 3 · Acceso, registro y gestión de usuarios (vista #/login)
 
 const formRegistro = document.querySelector('#form-registro');
 const formLogin = document.querySelector('#form-login');
@@ -1570,7 +1570,7 @@ if (formRegistro && formLogin) {
     cargarUsuarios();
 }
 
-// HITO 2 + 3 · Soporte y contacto (contacto.html)
+// HITO 2 + 3 · Soporte y contacto (vista #/contacto)
 
 const formContacto = document.querySelector('#form-contacto');
 
