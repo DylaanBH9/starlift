@@ -1,8 +1,7 @@
 export function marcarNavegacionActiva(ruta) {
-    // En la SPA manda la ruta hash del enrutador; sin argumento (páginas
-    // antiguas aún sin migrar) se conserva el comportamiento por pathname.
-    // El detalle cuenta como comunidad: se llega desde el listado.
-    const rutaActual = ruta ?? window.location.pathname.split('/').pop() ?? 'index.html';
+    // Manda la ruta hash del enrutador; el detalle cuenta como comunidad
+    // porque se llega desde el listado.
+    const rutaActual = ruta ?? '/';
     const esComunidad =
         rutaActual === '/comunidad' || rutaActual.startsWith('/rutina');
     const esCrear =
@@ -252,7 +251,7 @@ export function mostrarError(campo, mensaje) {
     }
 }
 
-// Cabecera de sesión común a todas las páginas: si hay usuario logueado
+// Cabecera de sesión común a todas las vistas: si hay usuario logueado
 // muestra su nombre y el botón para cerrar sesión; si no, el acceso
 export function renderSesion(sesion) {
     const slot = document.querySelector('#session-slot');

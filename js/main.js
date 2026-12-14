@@ -43,8 +43,7 @@ function actualizarCabecera() {
 }
 actualizarCabecera();
 
-// En la shell SPA el enrutador manda; en las páginas antiguas aún sin
-// migrar vale null y el comportamiento anterior se conserva.
+// El enrutador se crea más abajo, tras registrar todas las vistas.
 let enrutador = null;
 
 document.addEventListener('click', (e) => {
@@ -168,88 +167,82 @@ function alEntrarLogin(contexto) {
     }
 }
 
-// HITO 4 · Enrutador SPA: solo actúa en la shell (index.html con vistas);
-// en las páginas antiguas aún sin migrar el listado se inicia como antes.
-if (document.querySelector('[data-vista="portada"]')) {
-    enrutador = new Enrutador(
-        [
-            {
-                ruta: '/',
-                vista: 'portada',
-                requiereSesion: false,
-                titulo: 'Starlift · Entrena sin dudas',
-            },
-            {
-                ruta: '/comunidad',
-                vista: 'comunidad',
-                requiereSesion: false,
-                titulo: 'Rutinas de la comunidad · Starlift',
-                iniciar: iniciarComunidad,
-            },
-            {
-                ruta: '/rutina',
-                vista: 'detalle',
-                requiereSesion: false,
-                titulo: 'Detalle de rutina · Starlift',
-                iniciar: iniciarDetalle,
-            },
-            {
-                ruta: '/rutina/:id',
-                vista: 'detalle',
-                requiereSesion: false,
-                titulo: 'Detalle de rutina · Starlift',
-                iniciar: iniciarDetalle,
-            },
-            {
-                ruta: '/login',
-                vista: 'login',
-                requiereSesion: false,
-                titulo: 'Acceso y Registro · Starlift',
-                iniciar: alEntrarLogin,
-            },
-            {
-                ruta: '/contacto',
-                vista: 'contacto',
-                requiereSesion: false,
-                titulo: 'Soporte y Contacto · Starlift',
-            },
-            {
-                ruta: '/crear-rutina',
-                vista: 'crear-rutina',
-                requiereSesion: true,
-                titulo: 'Crear rutina · Starlift',
-                iniciar: iniciarCrear,
-            },
-            {
-                ruta: '/crear-rutina/:id',
-                vista: 'crear-rutina',
-                requiereSesion: true,
-                titulo: 'Editar rutina · Starlift',
-                iniciar: iniciarCrear,
-            },
-            {
-                ruta: '/biblioteca',
-                vista: 'biblioteca',
-                requiereSesion: true,
-                titulo: 'Biblioteca · Starlift',
-                iniciar: iniciarBiblioteca,
-            },
-            { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
-            {
-                ruta: '/tracker/:id',
-                vista: 'tracker',
-                requiereSesion: true,
-                titulo: 'Modo Tracker · Starlift',
-                iniciar: iniciarTracker,
-            },
-        ],
-        (ruta) => marcarNavegacionActiva(ruta),
-    );
-    enrutador.iniciar();
-} else {
-    marcarNavegacionActiva();
-    iniciarComunidad();
-}
+// HITO 4 · Enrutador SPA: shell única con todas las vistas.
+enrutador = new Enrutador(
+    [
+        {
+            ruta: '/',
+            vista: 'portada',
+            requiereSesion: false,
+            titulo: 'Starlift · Entrena sin dudas',
+        },
+        {
+            ruta: '/comunidad',
+            vista: 'comunidad',
+            requiereSesion: false,
+            titulo: 'Rutinas de la comunidad · Starlift',
+            iniciar: iniciarComunidad,
+        },
+        {
+            ruta: '/rutina',
+            vista: 'detalle',
+            requiereSesion: false,
+            titulo: 'Detalle de rutina · Starlift',
+            iniciar: iniciarDetalle,
+        },
+        {
+            ruta: '/rutina/:id',
+            vista: 'detalle',
+            requiereSesion: false,
+            titulo: 'Detalle de rutina · Starlift',
+            iniciar: iniciarDetalle,
+        },
+        {
+            ruta: '/login',
+            vista: 'login',
+            requiereSesion: false,
+            titulo: 'Acceso y Registro · Starlift',
+            iniciar: alEntrarLogin,
+        },
+        {
+            ruta: '/contacto',
+            vista: 'contacto',
+            requiereSesion: false,
+            titulo: 'Soporte y Contacto · Starlift',
+        },
+        {
+            ruta: '/crear-rutina',
+            vista: 'crear-rutina',
+            requiereSesion: true,
+            titulo: 'Crear rutina · Starlift',
+            iniciar: iniciarCrear,
+        },
+        {
+            ruta: '/crear-rutina/:id',
+            vista: 'crear-rutina',
+            requiereSesion: true,
+            titulo: 'Editar rutina · Starlift',
+            iniciar: iniciarCrear,
+        },
+        {
+            ruta: '/biblioteca',
+            vista: 'biblioteca',
+            requiereSesion: true,
+            titulo: 'Biblioteca · Starlift',
+            iniciar: iniciarBiblioteca,
+        },
+        { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
+        {
+            ruta: '/tracker/:id',
+            vista: 'tracker',
+            requiereSesion: true,
+            titulo: 'Modo Tracker · Starlift',
+            iniciar: iniciarTracker,
+        },
+    ],
+    (ruta) => marcarNavegacionActiva(ruta),
+);
+enrutador.iniciar();
 
 // HITO 1 + 3 · Detalle de rutina: se pide al servidor solo la rutina pedida.
 // Q5: sin id, con id inválido o inexistente se muestra «Rutina no encontrada»
@@ -433,15 +426,6 @@ function iniciarDetalle(contexto) {
     })();
 
     return limpiarDetalle;
-}
-
-// Página antigua aún sin migrar: el id llega por query (?id=) en vez de por ruta.
-if (contenedorDetalle && !document.querySelector('[data-vista="portada"]')) {
-    const idAntiguo = new URLSearchParams(window.location.search).get('id');
-    iniciarDetalle({
-        parametros: { id: idAntiguo },
-        idInvalido: !idAntiguo || !/^\d+$/.test(idAntiguo) || Number(idAntiguo) === 0,
-    });
 }
 
 // HITO 4 · Crear y editar rutina: ejercicios dinámicos desde una plantilla,
