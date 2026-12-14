@@ -27,6 +27,7 @@ import {
     marcarNavegacionActiva,
     renderListadoRutinas,
     renderDetalleRutina,
+    renderBiblioteca,
     renderEstado,
     mostrarError,
     renderSesion,
@@ -148,6 +149,12 @@ function iniciarComunidad(contexto) {
 
 const contenedorDetalle = document.querySelector('#detalle-rutina');
 
+// Estado de la vista crear/editar (Bloque 4), declarado antes del router
+// porque iniciarCrear puede correr ya en el arranque directo en crear-rutina.
+let rutinaEditando = null;
+let idEditando = null;
+let crearBloqueado = false;
+
 // Al entrar a #/login tras la guarda de sesión se avisa en el propio
 // formulario; sin esa procedencia el aviso no se muestra.
 function alEntrarLogin(contexto) {
@@ -206,9 +213,27 @@ if (document.querySelector('[data-vista="portada"]')) {
                 requiereSesion: false,
                 titulo: 'Soporte y Contacto · Starlift',
             },
-            { ruta: '/crear-rutina', vista: 'crear-rutina', requiereSesion: true },
-            { ruta: '/crear-rutina/:id', vista: 'crear-rutina', requiereSesion: true },
-            { ruta: '/biblioteca', vista: 'biblioteca', requiereSesion: true },
+            {
+                ruta: '/crear-rutina',
+                vista: 'crear-rutina',
+                requiereSesion: true,
+                titulo: 'Crear rutina · Starlift',
+                iniciar: iniciarCrear,
+            },
+            {
+                ruta: '/crear-rutina/:id',
+                vista: 'crear-rutina',
+                requiereSesion: true,
+                titulo: 'Editar rutina · Starlift',
+                iniciar: iniciarCrear,
+            },
+            {
+                ruta: '/biblioteca',
+                vista: 'biblioteca',
+                requiereSesion: true,
+                titulo: 'Biblioteca · Starlift',
+                iniciar: iniciarBiblioteca,
+            },
             { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
             { ruta: '/tracker/:id', vista: 'tracker', requiereSesion: true },
         ],
@@ -226,6 +251,9 @@ if (document.querySelector('[data-vista="portada"]')) {
 
 function iniciarDetalle(contexto) {
     if (!contenedorDetalle) return () => {};
+
+    const enlaceEditar = document.querySelector('#detalle-editar');
+    if (enlaceEditar) enlaceEditar.hidden = true;
 
     const esVigente =
         typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
@@ -266,6 +294,18 @@ function iniciarDetalle(contexto) {
             }
 
             renderDetalleRutina(rutina, categorias, hermanas);
+
+            // Editar solo si la rutina es del usuario con sesión (Bloque 4).
+            const sesion = leerSesion();
+            if (
+                enlaceEditar &&
+                sesion &&
+                rutina?.creadorId !== undefined &&
+                String(rutina.creadorId) === String(sesion.id)
+            ) {
+                enlaceEditar.href = `#/crear-rutina/${encodeURIComponent(rutina.id)}`;
+                enlaceEditar.hidden = false;
+            }
         } catch (error) {
             if (!esVigente()) return;
 
@@ -288,6 +328,311 @@ if (contenedorDetalle && !document.querySelector('[data-vista="portada"]')) {
         parametros: { id: idAntiguo },
         idInvalido: !idAntiguo || !/^\d+$/.test(idAntiguo) || Number(idAntiguo) === 0,
     });
+}
+
+// HITO 4 · Crear y editar rutina: ejercicios dinámicos desde una plantilla,
+// validación por campo y guardado con creadorId tomado de la sesión (Q7/Q8).
+
+function marcarErrorCrear(campo, mensaje) {
+    const errorEl = campo.closest('.field')?.querySelector('.form-error');
+    if (errorEl) errorEl.textContent = mensaje || '';
+    if (mensaje) {
+        campo.setAttribute('aria-invalid', 'true');
+    } else {
+        campo.removeAttribute('aria-invalid');
+    }
+}
+
+function validarCampoEjercicioCrear(campo) {
+    const texto = campo.value.trim();
+
+    switch (campo.dataset.campo) {
+        case 'nombre':
+            return validarNombre(texto, { required: true, minLength: 2, maxLength: 60 });
+        case 'series': {
+            if (!texto) return 'Las series son obligatorias.';
+            if (!/^\d+$/.test(texto)) return 'Introduce un número entero de series.';
+            const numero = Number(texto);
+            return numero >= 1 && numero <= 50 ? null : 'Entre 1 y 50 series.';
+        }
+        case 'reps':
+            if (!texto) return 'Las repeticiones son obligatorias.';
+            return texto.length > 20 ? 'Máximo 20 caracteres.' : null;
+        case 'descanso':
+            if (!texto) return 'El descanso es obligatorio.';
+            return texto.length > 20 ? 'Máximo 20 caracteres.' : null;
+        case 'nota':
+            return texto.length > 300 ? 'Máximo 300 caracteres.' : null;
+        default:
+            return null;
+    }
+}
+
+function renumerarEjerciciosCrear() {
+    document.querySelectorAll('#ejercicios-container .exercise-block').forEach((bloque, indice) => {
+        const campoNombre = bloque.querySelector('[data-campo="nombre"]');
+        const tituloEjercicio = bloque.querySelector('.card__exercise-name');
+        if (tituloEjercicio) {
+            tituloEjercicio.textContent = `${indice + 1}. ${campoNombre?.value.trim() || 'Sin nombre'}`;
+        }
+
+        bloque.querySelectorAll('[data-campo]').forEach((campo) => {
+            const id = `ej${indice + 1}-${campo.dataset.campo}`;
+            campo.id = id;
+            const etiqueta = bloque.querySelector(`[data-para="${campo.dataset.campo}"]`);
+            if (etiqueta) etiqueta.htmlFor = id;
+        });
+    });
+}
+
+function actualizarResumenCrear() {
+    const bloques = document.querySelectorAll('#ejercicios-container .exercise-block');
+    let totalSeries = 0;
+    bloques.forEach((bloque) => {
+        const series = Number(bloque.querySelector('[data-campo="series"]')?.value);
+        if (Number.isInteger(series)) totalSeries += series;
+    });
+
+    const duracion = document.querySelector('#routine-duration')?.value.trim() || 'sin duración';
+    const resumen = document.querySelector('#crear-resumen');
+    if (resumen) {
+        resumen.textContent =
+            `${bloques.length} ejercicio${bloques.length === 1 ? '' : 's'} · ${totalSeries} series · ${duracion}`;
+    }
+}
+
+function añadirEjercicioCrear(datos = {}) {
+    const contenedor = document.querySelector('#ejercicios-container');
+    const template = document.querySelector('#ejercicio-template');
+    if (!contenedor || !template) return;
+
+    const bloque = template.content.cloneNode(true).querySelector('.exercise-block');
+    if (!bloque) return;
+
+    bloque.querySelector('[data-campo="nombre"]').value = datos.nombre ?? '';
+    bloque.querySelector('[data-campo="series"]').value = datos.series ?? '';
+    bloque.querySelector('[data-campo="reps"]').value = datos.reps ?? '';
+    bloque.querySelector('[data-campo="descanso"]').value = datos.descanso ?? '';
+    bloque.querySelector('[data-campo="nota"]').value = datos.notaTecnica ?? '';
+    contenedor.append(bloque);
+}
+
+function recogerEjerciciosCrear() {
+    const bloques = [...document.querySelectorAll('#ejercicios-container .exercise-block')];
+    if (bloques.length === 0) {
+        const estadoCrear = document.querySelector('#crear-estado');
+        if (estadoCrear) estadoCrear.textContent = 'Añade al menos un ejercicio.';
+        document.querySelector('#btn-anadir-ejercicio')?.focus();
+        return null;
+    }
+
+    const ejercicios = [];
+    let primeroInvalido = null;
+
+    bloques.forEach((bloque) => {
+        const datos = {};
+        let valido = true;
+
+        bloque.querySelectorAll('[data-campo]').forEach((campo) => {
+            const error = validarCampoEjercicioCrear(campo);
+            marcarErrorCrear(campo, error);
+            if (error) {
+                valido = false;
+                primeroInvalido ??= campo;
+                return;
+            }
+
+            if (campo.dataset.campo === 'series') datos.series = Number(campo.value.trim());
+            else if (campo.dataset.campo === 'nota') datos.notaTecnica = campo.value.trim();
+            else if (['nombre', 'reps', 'descanso'].includes(campo.dataset.campo)) {
+                datos[campo.dataset.campo] = campo.value.trim();
+            }
+        });
+
+        if (valido) ejercicios.push(datos);
+    });
+
+    if (primeroInvalido) {
+        primeroInvalido.focus();
+        return null;
+    }
+
+    return ejercicios;
+}
+
+function rellenarTiposCrear(categorias) {
+    const selectTipo = document.querySelector('#routine-type');
+    if (!selectTipo || selectTipo.dataset.relleno === '1') return;
+
+    categorias.forEach((categoria) => {
+        const opcion = document.createElement('option');
+        opcion.value = categoria.id;
+        opcion.textContent = categoria.nombre;
+        selectTipo.append(opcion);
+    });
+    selectTipo.dataset.relleno = '1';
+}
+
+function iniciarCrear(contexto) {
+    const form = document.querySelector('#form-crear-rutina');
+    const contenedor = document.querySelector('#ejercicios-container');
+    if (!form || !contenedor) return () => {};
+
+    const esVigente =
+        typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
+    const sesion = leerSesion();
+    const estadoCrear = document.querySelector('#crear-estado');
+    const btnGuardar = document.querySelector('#crear-btn-guardar');
+    const tituloCrear = document.querySelector('#create-heading');
+
+    rutinaEditando = null;
+    idEditando = null;
+    crearBloqueado = false;
+    estadoCrear.textContent = '';
+    if (btnGuardar) {
+        btnGuardar.disabled = false;
+        btnGuardar.textContent = 'Guardar rutina';
+    }
+    if (tituloCrear) tituloCrear.textContent = 'Crear rutina';
+
+    form.reset();
+    contenedor.replaceChildren();
+
+    // Reinicio completo: fuera errores y marcas de la entrada anterior.
+    form.querySelectorAll('.form-error').forEach((errorEl) => {
+        errorEl.textContent = '';
+    });
+    form.querySelectorAll('[aria-invalid="true"]').forEach((campo) => {
+        campo.removeAttribute('aria-invalid');
+    });
+    form.querySelectorAll('[data-tocado]').forEach((campo) => {
+        delete campo.dataset.tocado;
+    });
+    actualizarResumenCrear();
+
+    // En edición no se puede guardar hasta superar la autorización (m-03).
+    if (contexto?.parametros?.id) {
+        crearBloqueado = true;
+        if (btnGuardar) btnGuardar.disabled = true;
+    }
+
+    const alEscribirEjercicio = (e) => {
+        const campo = e.target.closest('[data-campo]');
+        if (campo) marcarErrorCrear(campo, validarCampoEjercicioCrear(campo));
+        renumerarEjerciciosCrear();
+        actualizarResumenCrear();
+    };
+    const alPulsarBloque = (e) => {
+        const btnQuitar = e.target.closest('button[data-accion="quitar"]');
+        if (!btnQuitar) return;
+        btnQuitar.closest('.exercise-block')?.remove();
+        renumerarEjerciciosCrear();
+        actualizarResumenCrear();
+    };
+    const alAnadir = () => {
+        añadirEjercicioCrear();
+        renumerarEjerciciosCrear();
+        actualizarResumenCrear();
+    };
+
+    contenedor.addEventListener('input', alEscribirEjercicio);
+    contenedor.addEventListener('click', alPulsarBloque);
+    const btnAnadir = document.querySelector('#btn-anadir-ejercicio');
+    btnAnadir?.addEventListener('click', alAnadir);
+
+    const duracionCrear = document.querySelector('#routine-duration');
+    duracionCrear?.addEventListener('input', actualizarResumenCrear);
+
+    (async () => {
+        let categorias;
+        try {
+            categorias = await obtenerTodos('categorias');
+        } catch (error) {
+            if (!esVigente()) return;
+            estadoCrear.textContent =
+                `No se pudieron cargar los tipos de entrenamiento: ${error.message}. Comprueba que la API está en marcha (npm run api).`;
+            crearBloqueado = true;
+            if (btnGuardar) btnGuardar.disabled = true;
+            return;
+        }
+        if (!esVigente()) return;
+        rellenarTiposCrear(categorias);
+
+        if (!contexto?.parametros?.id) {
+            añadirEjercicioCrear();
+            renumerarEjerciciosCrear();
+            actualizarResumenCrear();
+            return;
+        }
+
+        if (contexto.idInvalido) {
+            estadoCrear.textContent = 'La rutina indicada no es válida.';
+            crearBloqueado = true;
+            if (btnGuardar) btnGuardar.disabled = true;
+            return;
+        }
+
+        let rutina;
+        try {
+            rutina = await obtenerPorId('rutinas', Number(contexto.parametros.id));
+        } catch (error) {
+            if (!esVigente()) return;
+            estadoCrear.textContent = /^Error 404 /.test(error.message)
+                ? 'La rutina que quieres editar no existe.'
+                : `No se pudo cargar la rutina: ${error.message}`;
+            crearBloqueado = true;
+            if (btnGuardar) btnGuardar.disabled = true;
+            return;
+        }
+        if (!esVigente()) return;
+
+        if (!rutina) {
+            estadoCrear.textContent = 'La rutina que quieres editar no existe.';
+            crearBloqueado = true;
+            if (btnGuardar) btnGuardar.disabled = true;
+            return;
+        }
+
+        if (
+            !sesion ||
+            rutina.creadorId === undefined ||
+            String(rutina.creadorId) !== String(sesion.id)
+        ) {
+            estadoCrear.textContent = 'Solo puedes editar tus propias rutinas.';
+            crearBloqueado = true;
+            if (btnGuardar) btnGuardar.disabled = true;
+            return;
+        }
+
+        rutinaEditando = rutina;
+        idEditando = Number(contexto.parametros.id);
+        crearBloqueado = false;
+        if (btnGuardar) btnGuardar.disabled = false;
+        if (tituloCrear) tituloCrear.textContent = 'Editar rutina';
+        if (btnGuardar) btnGuardar.textContent = 'Guardar cambios';
+
+        document.querySelector('#routine-name').value = rutina.titulo ?? '';
+        document.querySelector('#routine-desc').value = rutina.descripcion ?? '';
+        document.querySelector('#routine-type').value = String(rutina.categoriaId ?? '');
+        document.querySelector('#routine-level').value = rutina.nivel ?? '';
+        document.querySelector('#routine-duration').value = rutina.duracion ?? '';
+
+        contenedor.replaceChildren();
+        (rutina.ejercicios || []).forEach((ejercicio) => añadirEjercicioCrear(ejercicio));
+        if (contenedor.children.length === 0) añadirEjercicioCrear();
+        renumerarEjerciciosCrear();
+        actualizarResumenCrear();
+    })();
+
+    return () => {
+        contenedor.removeEventListener('input', alEscribirEjercicio);
+        contenedor.removeEventListener('click', alPulsarBloque);
+        btnAnadir?.removeEventListener('click', alAnadir);
+        duracionCrear?.removeEventListener('input', actualizarResumenCrear);
+        rutinaEditando = null;
+        idEditando = null;
+        crearBloqueado = false;
+    };
 }
 
 // HITO 2 · Conexión genérica de formularios
@@ -705,4 +1050,97 @@ if (formContacto) {
         }
         await cargarMensajes();
     });
+}
+
+// HITO 4 · Guardado de crear/editar rutina (se conecta una sola vez, como
+// el resto de formularios; la vista se reinicia en cada entrada).
+const formCrearRutina = document.querySelector('#form-crear-rutina');
+
+if (formCrearRutina) {
+    const nombreRutinaCrear = formCrearRutina.querySelector('#routine-name');
+    const descripcionRutinaCrear = formCrearRutina.querySelector('#routine-desc');
+    const tipoRutinaCrear = formCrearRutina.querySelector('#routine-type');
+    const nivelRutinaCrear = formCrearRutina.querySelector('#routine-level');
+    const duracionRutinaCrear = formCrearRutina.querySelector('#routine-duration');
+    const estadoCrearGuardado = document.querySelector('#crear-estado');
+
+    conectarFormulario(
+        formCrearRutina,
+        [
+            [nombreRutinaCrear, (c) => validarNombre(c.value, { required: true, minLength: 2, maxLength: 60 })],
+            [
+                descripcionRutinaCrear,
+                (c) => {
+                    const texto = c.value.trim();
+                    if (!texto) return 'La descripción es obligatoria.';
+                    return texto.length > 300 ? 'Máximo 300 caracteres.' : null;
+                },
+            ],
+            [tipoRutinaCrear, (c) => (c.value ? null : 'Selecciona un tipo de entrenamiento.')],
+            [nivelRutinaCrear, (c) => (c.value ? null : 'Selecciona un nivel.')],
+            [
+                duracionRutinaCrear,
+                (c) => {
+                    const texto = c.value.trim();
+                    if (!texto) return 'La duración es obligatoria.';
+                    return texto.length > 20 ? 'Máximo 20 caracteres.' : null;
+                },
+            ],
+        ],
+        async (limpiar) => {
+            const sesion = leerSesion();
+            if (!sesion) {
+                if (estadoCrearGuardado) {
+                    estadoCrearGuardado.textContent = 'Inicia sesión para guardar la rutina.';
+                }
+                return;
+            }
+
+            // M-01: la propiedad se revalida al guardar con la sesión recién
+            // leída, y en modo bloqueado (error/no-dueño/cargando) no se
+            // guarda nada, ni siquiera como alta nueva.
+            if (rutinaEditando && String(rutinaEditando.creadorId) !== String(sesion.id)) {
+                if (estadoCrearGuardado) {
+                    estadoCrearGuardado.textContent = 'Solo puedes editar tus propias rutinas.';
+                }
+                return;
+            }
+            if (crearBloqueado) return;
+
+            const ejercicios = recogerEjerciciosCrear();
+            if (!ejercicios) return;
+
+            // Q7: el creador se asigna aquí, desde la sesión, nunca desde
+            // un input ni desde datos tecleados en el formulario.
+            const datos = {
+                titulo: nombreRutinaCrear.value.trim(),
+                descripcion: descripcionRutinaCrear.value.trim(),
+                categoriaId: tipoRutinaCrear.value,
+                nivel: nivelRutinaCrear.value,
+                duracion: duracionRutinaCrear.value.trim(),
+                creador: `@${sesion.usuario}`,
+                creadorId: sesion.id,
+                valoracion: rutinaEditando?.valoracion ?? 0,
+                totalValoraciones: rutinaEditando?.totalValoraciones ?? 0,
+                guardados: rutinaEditando?.guardados ?? 0,
+                actualizado: 'Hoy',
+                ejercicios,
+            };
+
+            try {
+                const guardada = rutinaEditando
+                    ? await actualizar('rutinas', idEditando, datos)
+                    : await crear('rutinas', datos);
+                limpiar();
+                const idDestino = guardada?.id ?? idEditando;
+                if (idDestino !== undefined && idDestino !== null) {
+                    enrutador?.navegar(`/rutina/${encodeURIComponent(idDestino)}`, { replace: true });
+                }
+            } catch (error) {
+                if (estadoCrearGuardado) {
+                    estadoCrearGuardado.textContent = `No se pudo guardar la rutina: ${error.message}`;
+                }
+            }
+        },
+    );
 }

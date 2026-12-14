@@ -5,6 +5,9 @@ export function marcarNavegacionActiva(ruta) {
     const rutaActual = ruta ?? window.location.pathname.split('/').pop() ?? 'index.html';
     const esComunidad =
         rutaActual === '/comunidad' || rutaActual.startsWith('/rutina');
+    const esCrear =
+        rutaActual === '/crear-rutina' || rutaActual.startsWith('/crear-rutina/');
+    const esBiblioteca = rutaActual === '/biblioteca';
     const enlaces = document.querySelectorAll('header nav a, .top-nav a');
 
     enlaces.forEach((enlace) => {
@@ -12,7 +15,9 @@ export function marcarNavegacionActiva(ruta) {
         const activo =
             href === rutaActual ||
             href === `#${rutaActual}` ||
-            (esComunidad && href === '#/comunidad');
+            (esComunidad && href === '#/comunidad') ||
+            (esCrear && href === '#/crear-rutina') ||
+            (esBiblioteca && href === '#/biblioteca');
 
         if (activo) {
             enlace.setAttribute('aria-current', 'page');
@@ -166,6 +171,63 @@ export function renderDetalleRutina(rutina, categorias, rutinas = []) {
     }
 }
 
+export function renderBiblioteca({ creadas, guardadas }) {
+    const plantilla = document.querySelector('#biblioteca-card-template');
+    if (!plantilla) return;
+
+    const pintarSeccion = (items, listaId, textoVacio) => {
+        const contenedor = document.querySelector(listaId);
+        if (!contenedor) return;
+
+        contenedor.replaceChildren();
+
+        if (items.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'card__meta';
+            li.textContent = textoVacio;
+            contenedor.append(li);
+            return;
+        }
+
+        items.forEach((item) => {
+            const clon = plantilla.content.cloneNode(true);
+            const el = (selector) => clon.querySelector(selector);
+
+            el('.bib-titulo').textContent = item.titulo;
+            el('.bib-meta').textContent = item.meta;
+            el('.bib-desc').textContent = item.descripcion || '';
+
+            const enlaceVer = el('.bib-ver');
+            const enlaceEditar = el('.bib-editar');
+            const enlaceEmpezar = el('.bib-empezar');
+            const btnQuitar = el('.bib-quitar');
+
+            if (item.sinRutina) {
+                enlaceVer.hidden = true;
+                enlaceEmpezar.hidden = true;
+            } else {
+                enlaceVer.href = `#/rutina/${encodeURIComponent(item.id)}`;
+                enlaceEmpezar.href = `#/tracker/${encodeURIComponent(item.id)}`;
+            }
+
+            if (item.esMia) {
+                enlaceEditar.href = `#/crear-rutina/${encodeURIComponent(item.id)}`;
+                enlaceEditar.hidden = false;
+            }
+
+            if (item.guardadoId !== undefined && item.guardadoId !== null) {
+                btnQuitar.hidden = false;
+                btnQuitar.dataset.guardadoId = String(item.guardadoId);
+            }
+
+            contenedor.append(clon);
+        });
+    };
+
+    pintarSeccion(creadas, '#biblioteca-creadas-list', 'Aún no has creado ninguna rutina.');
+    pintarSeccion(guardadas, '#biblioteca-guardadas-list', 'Todavía no has guardado ninguna rutina.');
+}
+
 export function mostrarError(campo, mensaje) {
     const idError = `error-${campo.id}`;
     const cajaError = document.getElementById(idError);
@@ -201,7 +263,7 @@ export function renderSesion(sesion) {
     }
 
     const badge = document.createElement('a');
-    badge.href = 'biblioteca.html';
+    badge.href = document.querySelector('[data-vista="portada"]') ? '#/biblioteca' : 'biblioteca.html';
     badge.className = 'user-badge';
     badge.textContent = `@${sesion.usuario}`;
 

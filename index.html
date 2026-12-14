@@ -133,8 +133,8 @@
                 <ul class="top-nav__list o-cluster">
                     <li><a href="#/" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
                     <li><a href="#/comunidad" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
-                    <li><a href="crear-rutina.html" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
-                    <li><a href="biblioteca.html" class="icon-button icon-button--link" title="Biblioteca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                    <li><a href="#/crear-rutina" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                    <li><a href="#/biblioteca" class="icon-button icon-button--link" title="Biblioteca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
                 </ul>
             </nav>
 
@@ -221,6 +221,7 @@
         <p class="routine-hero__author" id="detalle-autor"></p>
         <p class="routine-hero__meta" id="detalle-valoracion"></p>
         <p id="detalle-descripcion"></p>
+        <p id="detalle-estado" class="form-error" aria-live="polite"></p>
     </header>
 
     <section class="split" id="detalle-rutina" aria-label="Contenido de la rutina">
@@ -241,7 +242,8 @@
 
             <menu class="o-stack">
                 <li><a href="tracker.html" class="button button--block">Empezar Tracker</a></li>
-                <li><a href="biblioteca.html" class="button button--secondary button--block">Guardar en Biblioteca</a></li>
+                <li><button type="button" id="detalle-guardar" class="button button--secondary button--block">Guardar en Biblioteca</button></li>
+                <li><a id="detalle-editar" href="#/crear-rutina" class="button button--secondary button--block" hidden>Editar rutina</a></li>
             </menu>
         </aside>
     </section>
@@ -450,6 +452,223 @@
             <ul id="mensajes-list" class="o-stack"></ul>
         </aside>
     </section>
+</section>
+
+<section data-vista="crear-rutina" hidden>
+    <div class="shell">
+    <section class="shell__main o-stack" aria-labelledby="create-heading">
+            <nav class="top-nav" aria-label="Aplicación">
+                <ul class="top-nav__list o-cluster">
+                    <li><a href="#/" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
+                    <li><a href="#/comunidad" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
+                    <li><a href="#/crear-rutina" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                    <li><a href="#/biblioteca" class="icon-button icon-button--link" title="Biblioteca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                </ul>
+            </nav>
+
+        <header class="page-header">
+            <h1 id="create-heading">Crear rutina</h1>
+            <p class="page-header__subtitle">Diseña tu entrenamiento y guárdalo en tu biblioteca.</p>
+        </header>
+
+        <p id="crear-estado" class="form-error" aria-live="polite"></p>
+
+        <form id="form-crear-rutina" class="split" novalidate>
+            <section class="split__primary o-stack" aria-label="Datos y ejercicios de la rutina">
+                <fieldset class="card card__fieldset">
+                    <legend class="card__title">Información de la rutina</legend>
+
+                    <div class="o-stack card__fieldset-body">
+                    <p class="field">
+                        <label class="field__label" for="routine-name">Nombre de la rutina</label>
+                        <input class="input" type="text" id="routine-name" name="name" required minlength="2" maxlength="60" aria-describedby="error-routine-name">
+                        <small id="error-routine-name" class="form-error" aria-live="polite"></small>
+                    </p>
+
+                    <p class="field">
+                        <label class="field__label" for="routine-desc">Descripción</label>
+                        <input class="input" type="text" id="routine-desc" name="description" required maxlength="300" aria-describedby="error-routine-desc">
+                        <small id="error-routine-desc" class="form-error" aria-live="polite"></small>
+                    </p>
+
+                    <section class="o-grid" aria-label="Clasificación de la rutina">
+                        <p class="field">
+                            <label class="field__label" for="routine-type">Tipo de entrenamiento</label>
+                            <select class="input input--select" id="routine-type" name="type" required aria-describedby="error-routine-type">
+                                <option value="">Selecciona un tipo…</option>
+                            </select>
+                            <small id="error-routine-type" class="form-error" aria-live="polite"></small>
+                        </p>
+
+                        <p class="field">
+                            <label class="field__label" for="routine-level">Nivel</label>
+                            <select class="input input--select" id="routine-level" name="level" required aria-describedby="error-routine-level">
+                                <option value="Principiante">Principiante</option>
+                                <option value="Intermedio">Intermedio</option>
+                                <option value="Avanzado">Avanzado</option>
+                            </select>
+                            <small id="error-routine-level" class="form-error" aria-live="polite"></small>
+                        </p>
+
+                        <p class="field">
+                            <label class="field__label" for="routine-duration">Duración estimada</label>
+                            <input class="input" type="text" id="routine-duration" name="duration" required maxlength="20" placeholder="45 min" aria-describedby="error-routine-duration">
+                            <small id="error-routine-duration" class="form-error" aria-live="polite"></small>
+                        </p>
+                    </section>
+                    </div>
+                </fieldset>
+
+                <section class="o-stack" aria-labelledby="builder-exercises">
+                    <header>
+                        <h2 id="builder-exercises">Ejercicios</h2>
+                        <p class="note">Define las series, repeticiones y el descanso. Añade o quita ejercicios según necesites.</p>
+                    </header>
+
+                    <div id="ejercicios-container" class="o-stack"></div>
+
+                    <button type="button" id="btn-anadir-ejercicio" class="button button--secondary button--block">+ Añadir ejercicio</button>
+
+                    <template id="ejercicio-template">
+                        <article class="card o-stack exercise-block">
+                            <h3 class="card__exercise-name">Ejercicio</h3>
+                            <p class="field">
+                                <label class="field__label" data-para="nombre">Nombre del ejercicio</label>
+                                <input class="input" type="text" data-campo="nombre" required maxlength="60" placeholder="Ej. Press de banca plano">
+                                <small class="form-error" aria-live="polite"></small>
+                            </p>
+                            <section class="o-grid" aria-label="Parámetros del ejercicio">
+                                <p class="field">
+                                    <label class="field__label" data-para="series">Series</label>
+                                    <input class="input" type="number" data-campo="series" required min="1" max="50" step="1">
+                                    <small class="form-error" aria-live="polite"></small>
+                                </p>
+                                <p class="field">
+                                    <label class="field__label" data-para="reps">Repeticiones</label>
+                                    <input class="input" type="text" data-campo="reps" required maxlength="20" placeholder="8-10">
+                                    <small class="form-error" aria-live="polite"></small>
+                                </p>
+                                <p class="field">
+                                    <label class="field__label" data-para="descanso">Descanso</label>
+                                    <input class="input" type="text" data-campo="descanso" required maxlength="20" placeholder="90 s">
+                                    <small class="form-error" aria-live="polite"></small>
+                                </p>
+                            </section>
+                            <p class="field">
+                                <label class="field__label" data-para="nota">Nota técnica</label>
+                                <input class="input" type="text" data-campo="nota" maxlength="300" placeholder="Sin nota técnica">
+                                <small class="form-error" aria-live="polite"></small>
+                            </p>
+                            <menu class="o-cluster">
+                                <li><button type="button" class="button button--danger" data-accion="quitar">Quitar ejercicio</button></li>
+                            </menu>
+                        </article>
+                    </template>
+                </section>
+            </section>
+
+            <aside class="card o-stack" aria-labelledby="save-summary-heading">
+                <h2 id="save-summary-heading">Resumen y guardado</h2>
+                <p class="card__stats" id="crear-resumen">0 ejercicios · 0 series · sin duración</p>
+
+                <p class="note">Al guardar, la rutina aparecerá en la comunidad y podrás editarla cuando quieras.</p>
+
+                <menu class="o-stack">
+                    <li><button type="submit" id="crear-btn-guardar" class="button button--block">Guardar rutina</button></li>
+                    <li><a href="#/biblioteca" class="button button--secondary button--block">Cancelar</a></li>
+                </menu>
+
+                <p class="note">Tu rutina se guardará en Biblioteca. Podrás editarla cuando quieras.</p>
+            </aside>
+        </form>
+    </section>
+    </div>
+</section>
+
+<section data-vista="biblioteca" hidden>
+    <div class="shell">
+    <section class="shell__main o-stack" aria-labelledby="library-heading">
+        <header class="page-header">
+            <h1 id="library-heading">Biblioteca</h1>
+            <p class="page-header__subtitle">Tus rutinas guardadas, listas para entrenar.</p>
+        </header>
+
+            <nav class="top-nav" aria-label="Aplicación">
+                <ul class="top-nav__list o-cluster">
+                    <li><a href="#/" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
+                    <li><a href="#/comunidad" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
+                    <li><a href="#/crear-rutina" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                    <li><a href="#/biblioteca" class="icon-button icon-button--link" title="Biblioteca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                </ul>
+            </nav>
+
+        <section class="filters" aria-label="Gestor de rutinas guardadas">
+            <aside class="card card--filter o-stack" aria-labelledby="library-filter-heading">
+                <h2 id="library-filter-heading">Tu biblioteca</h2>
+
+                <search>
+                <form class="filters__form" id="form-biblioteca">
+                    <p class="field">
+                        <label class="field__label" for="search-library">Buscar rutinas guardadas</label>
+                        <input class="input" type="search" id="search-library" name="q" placeholder="Buscar en tu biblioteca...">
+                    </p>
+
+                    <p class="field">
+                        <label class="field__label" for="library-origin">Filtrar por origen</label>
+                        <select class="input input--select" id="library-origin" name="origin">
+                            <option value="all" selected>Todas</option>
+                            <option value="mine">Mis rutinas</option>
+                            <option value="community">Guardadas</option>
+                        </select>
+                    </p>
+
+                    <p class="field">
+                        <label class="field__label" for="sort-library">Ordenar por</label>
+                        <select class="input input--select" id="sort-library" name="sort">
+                            <option value="recent" selected>Más recientes</option>
+                            <option value="name">Nombre</option>
+                        </select>
+                    </p>
+                </form>
+                </search>
+
+                <a href="#/crear-rutina" class="button button--block">+ Crear rutina</a>
+            </aside>
+
+            <section class="results o-stack" id="biblioteca-resultados" aria-label="Listado de rutinas guardadas">
+                <p class="results__count" id="biblioteca-count"></p>
+                <p id="biblioteca-estado" class="form-error" aria-live="polite"></p>
+
+                <section id="bib-seccion-creadas" aria-labelledby="bib-creadas-heading">
+                    <h2 id="bib-creadas-heading">Mis rutinas creadas</h2>
+                    <ul class="o-stack" id="biblioteca-creadas-list"></ul>
+                </section>
+
+                <section id="bib-seccion-guardadas" aria-labelledby="bib-guardadas-heading">
+                    <h2 id="bib-guardadas-heading">Rutinas guardadas</h2>
+                    <ul class="o-stack" id="biblioteca-guardadas-list"></ul>
+                </section>
+
+                <template id="biblioteca-card-template">
+                    <li>
+                        <article class="card o-stack">
+                            <h3 class="card__title bib-titulo"></h3>
+                            <p class="card__meta bib-meta"></p>
+                            <p class="bib-desc"></p>
+                            <footer class="o-stack">
+                                <a href="#/comunidad" class="button button--secondary button--block bib-ver">Ver detalles →</a>
+                                <a href="#/crear-rutina" class="card__action-link bib-editar" hidden>Editar rutina</a>
+                                <a href="#/comunidad" class="card__action-link bib-empezar">Empezar rutina</a>
+                                <button type="button" class="button button--danger bib-quitar" data-accion="quitar" hidden>Quitar de Biblioteca</button>
+                                <p class="note">No elimina la rutina original.</p>
+                            </footer>
+                        </article>
+                    </li>
+                </template>
+            </section>
+        </section>
+    </section>
+    </div>
 </section>
 </main>
 
