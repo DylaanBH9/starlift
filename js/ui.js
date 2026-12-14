@@ -215,10 +215,14 @@ export function renderBiblioteca({ creadas, guardadas }) {
                 enlaceEditar.hidden = false;
             }
 
-            if (item.guardadoId !== undefined && item.guardadoId !== null) {
+            const tieneGuardado = item.guardadoId !== undefined && item.guardadoId !== null;
+            if (tieneGuardado) {
                 btnQuitar.hidden = false;
                 btnQuitar.dataset.guardadoId = String(item.guardadoId);
             }
+
+            const notaQuitar = el('.bib-nota');
+            if (notaQuitar) notaQuitar.hidden = !tieneGuardado;
 
             contenedor.append(clon);
         });

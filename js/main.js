@@ -255,13 +255,85 @@ function iniciarDetalle(contexto) {
     const enlaceEditar = document.querySelector('#detalle-editar');
     if (enlaceEditar) enlaceEditar.hidden = true;
 
+    const btnGuardarBib = document.querySelector('#detalle-guardar');
+    const estadoDetalle = document.querySelector('#detalle-estado');
+    let rutinaActual = null;
+    let guardadoDelUsuario = null;
+
+    const pintarBtnGuardar = () => {
+        if (btnGuardarBib) {
+            btnGuardarBib.textContent = guardadoDelUsuario
+                ? 'Quitar de Biblioteca'
+                : 'Guardar en Biblioteca';
+        }
+    };
+
+    const alPulsarGuardar = async () => {
+        if (!rutinaActual || !btnGuardarBib) return;
+
+        const sesionAhora = leerSesion();
+        if (!sesionAhora) {
+            enrutador?.navegar('/biblioteca');
+            return;
+        }
+
+        if (estadoDetalle) estadoDetalle.textContent = '';
+        btnGuardarBib.disabled = true;
+        try {
+            if (guardadoDelUsuario) {
+                if (String(guardadoDelUsuario.usuarioId) !== String(sesionAhora.id)) return;
+                await borrar('guardados', guardadoDelUsuario.id);
+                if (!esVigente()) return;
+                guardadoDelUsuario = null;
+            } else {
+                // M-02: re-consulta antes de crear para no duplicar el par si
+                // la carga inicial falló o el par se creó en otra pestaña.
+                const todosAhora = await obtenerTodos('guardados');
+                if (!esVigente()) return;
+                const existente = todosAhora.find(
+                    (guardado) =>
+                        String(guardado.usuarioId) === String(sesionAhora.id) &&
+                        String(guardado.rutinaId) === String(rutinaActual.id),
+                );
+                if (existente) {
+                    guardadoDelUsuario = existente;
+                } else {
+                    guardadoDelUsuario = await crear('guardados', {
+                        usuarioId: sesionAhora.id,
+                        rutinaId: rutinaActual.id,
+                    });
+                    if (!esVigente()) return;
+                }
+            }
+            pintarBtnGuardar();
+        } catch (error) {
+            if (!esVigente()) return;
+            if (estadoDetalle) {
+                estadoDetalle.textContent = `No se pudo actualizar tu biblioteca: ${error.message}`;
+            }
+        } finally {
+            if (esVigente()) btnGuardarBib.disabled = false;
+        }
+    };
+
+    pintarBtnGuardar();
+    if (estadoDetalle) estadoDetalle.textContent = '';
+    btnGuardarBib?.addEventListener('click', alPulsarGuardar);
+    // m-04: deshabilitado hasta tener la ficha (y, con sesión, el guardado
+    // comprobado); sin sesión se habilita tras cargar para ir a la guarda.
+    if (btnGuardarBib) btnGuardarBib.disabled = true;
+
+    const limpiarDetalle = () => {
+        btnGuardarBib?.removeEventListener('click', alPulsarGuardar);
+    };
+
     const esVigente =
         typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
     const idTexto = contexto?.parametros?.id ?? null;
 
     if (contexto?.idInvalido || !idTexto) {
         renderDetalleRutina(null, [], []);
-        return () => {};
+        return limpiarDetalle;
     }
 
     const idBuscado = Number(idTexto);
@@ -306,6 +378,34 @@ function iniciarDetalle(contexto) {
                 enlaceEditar.href = `#/crear-rutina/${encodeURIComponent(rutina.id)}`;
                 enlaceEditar.hidden = false;
             }
+
+            rutinaActual = rutina;
+
+            if (sesion) {
+                try {
+                    const todosGuardados = await obtenerTodos('guardados');
+                    if (!esVigente()) return;
+                    guardadoDelUsuario =
+                        todosGuardados.find(
+                            (guardado) =>
+                                String(guardado.usuarioId) === String(sesion.id) &&
+                                String(guardado.rutinaId) === String(rutina.id),
+                        ) || null;
+                    pintarBtnGuardar();
+                } catch {
+                    if (!esVigente()) return;
+                    guardadoDelUsuario = null;
+                    pintarBtnGuardar();
+                    if (estadoDetalle) {
+                        estadoDetalle.textContent =
+                            'No se pudo comprobar tu biblioteca. Recarga la vista para reintentar.';
+                    }
+                    return;
+                }
+                if (btnGuardarBib) btnGuardarBib.disabled = false;
+            } else if (btnGuardarBib) {
+                btnGuardarBib.disabled = false;
+            }
         } catch (error) {
             if (!esVigente()) return;
 
@@ -318,7 +418,7 @@ function iniciarDetalle(contexto) {
         }
     })();
 
-    return () => {};
+    return limpiarDetalle;
 }
 
 // Página antigua aún sin migrar: el id llega por query (?id=) en vez de por ruta.
@@ -632,6 +732,248 @@ function iniciarCrear(contexto) {
         rutinaEditando = null;
         idEditando = null;
         crearBloqueado = false;
+    };
+}
+
+// HITO 4 · Biblioteca por sesión (Q7): creadas por creadorId y guardadas en
+// la colección plana guardados {usuarioId, rutinaId}, siempre desde la sesión.
+
+function iniciarBiblioteca(contexto) {
+    const sesion = leerSesion();
+    const raiz = document.querySelector('[data-vista="biblioteca"]');
+    if (!sesion || !raiz) return () => {};
+
+    const esVigente =
+        typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
+    const buscador = raiz.querySelector('#search-library');
+    const origen = raiz.querySelector('#library-origin');
+    const orden = raiz.querySelector('#sort-library');
+    const formBiblioteca = raiz.querySelector('#form-biblioteca');
+    const resultados = raiz.querySelector('#biblioteca-resultados');
+    const estadoBib = raiz.querySelector('#biblioteca-estado');
+    const seccionCreadas = raiz.querySelector('#bib-seccion-creadas');
+    const seccionGuardadas = raiz.querySelector('#bib-seccion-guardadas');
+
+    let creadas = [];
+    let guardadas = [];
+    let guardadosDelUsuario = [];
+
+    // M-01/m-01: la vista entra vacía y cargando, sin restos de otra sesión.
+    if (estadoBib) estadoBib.textContent = '';
+    if (buscador) buscador.value = '';
+    if (origen) origen.value = 'all';
+    if (orden) orden.value = 'recent';
+    const contadorBibInicial = raiz.querySelector('#biblioteca-count');
+    if (contadorBibInicial) contadorBibInicial.textContent = 'Cargando tu biblioteca…';
+    renderEstado(raiz.querySelector('#biblioteca-creadas-list'), 'Cargando tu biblioteca…');
+    renderEstado(raiz.querySelector('#biblioteca-guardadas-list'), 'Cargando tu biblioteca…');
+    if (seccionCreadas) seccionCreadas.hidden = false;
+    if (seccionGuardadas) seccionGuardadas.hidden = false;
+
+    const actualizarContadoresBib = () => {
+        const opciones = origen?.options;
+        if (opciones?.length >= 3) {
+            opciones[0].textContent = `Todas (${creadas.length + guardadas.length})`;
+            opciones[1].textContent = `Mis rutinas (${creadas.length})`;
+            opciones[2].textContent = `Guardadas (${guardadas.length})`;
+        }
+        const contador = raiz.querySelector('#biblioteca-count');
+        if (contador) {
+            const total = creadas.length + guardadas.length;
+            contador.textContent =
+                `${total} ${total === 1 ? 'rutina en tu biblioteca' : 'rutinas en tu biblioteca'}`;
+        }
+    };
+
+    const aplicarFiltrosBib = () => {
+        const texto = buscador?.value.trim().toLowerCase() || '';
+        const filtrar = (items) =>
+            items.filter(
+                (item) =>
+                    !texto ||
+                    `${item.titulo} ${item.descripcion} ${item.meta}`.toLowerCase().includes(texto),
+            );
+        const ordenar = (items) => {
+            const copia = [...items];
+            return orden?.value === 'name'
+                ? copia.sort((a, b) => a.titulo.localeCompare(b.titulo))
+                : copia.sort((a, b) => b.orden - a.orden);
+        };
+
+        const creadasVisibles = ordenar(filtrar(creadas));
+        const guardadasVisibles = ordenar(filtrar(guardadas));
+
+        renderBiblioteca({
+            creadas: creadasVisibles,
+            guardadas: guardadasVisibles,
+        });
+
+        const totalVisibles =
+            (origen?.value === 'community' ? 0 : creadasVisibles.length) +
+            (origen?.value === 'mine' ? 0 : guardadasVisibles.length);
+        const contadorBib = raiz.querySelector('#biblioteca-count');
+        if (contadorBib) {
+            contadorBib.textContent =
+                `${totalVisibles} ${totalVisibles === 1 ? 'rutina en tu biblioteca' : 'rutinas en tu biblioteca'}`;
+        }
+
+        if (seccionCreadas) seccionCreadas.hidden = origen?.value === 'community';
+        if (seccionGuardadas) seccionGuardadas.hidden = origen?.value === 'mine';
+    };
+
+    const alCambiarFiltrosBib = () => aplicarFiltrosBib();
+    const alEnviarBib = (e) => e.preventDefault();
+    const alPulsarQuitarBib = async (e) => {
+        const btnQuitar = e.target.closest('button[data-accion="quitar"]');
+        if (!btnQuitar) return;
+
+        const registro = guardadosDelUsuario.find(
+            (g) => String(g.id) === String(btnQuitar.dataset.guardadoId),
+        );
+        const sesionAhora = leerSesion();
+        if (
+            !sesionAhora ||
+            !registro ||
+            String(registro.usuarioId) !== String(sesionAhora.id)
+        ) {
+            return;
+        }
+
+        if (estadoBib) estadoBib.textContent = '';
+        btnQuitar.disabled = true;
+        try {
+            await borrar('guardados', registro.id);
+            if (!esVigente()) return;
+            guardadosDelUsuario = guardadosDelUsuario.filter(
+                (g) => String(g.id) !== String(registro.id),
+            );
+            guardadas = guardadas.filter(
+                (item) => String(item.guardadoId) !== String(registro.id),
+            );
+            actualizarContadoresBib();
+            aplicarFiltrosBib();
+        } catch (error) {
+            if (estadoBib) {
+                estadoBib.textContent = `No se pudo quitar la rutina: ${error.message}`;
+            }
+            btnQuitar.disabled = false;
+        }
+    };
+
+    buscador?.addEventListener('input', alCambiarFiltrosBib);
+    origen?.addEventListener('change', alCambiarFiltrosBib);
+    orden?.addEventListener('change', alCambiarFiltrosBib);
+    formBiblioteca?.addEventListener('submit', alEnviarBib);
+    resultados?.addEventListener('click', alPulsarQuitarBib);
+
+    (async () => {
+        try {
+            const [categorias, rutinas, guardadosTodos] = await Promise.all([
+                obtenerTodos('categorias'),
+                obtenerTodos('rutinas'),
+                obtenerTodos('guardados'),
+            ]);
+            if (!esVigente()) return;
+
+            const metaDe = (rutina) => {
+                const categoria = categorias.find(
+                    (cat) => String(cat.id) === String(rutina.categoriaId),
+                );
+                return [categoria?.nombre || 'General', rutina.nivel || '', rutina.duracion || '']
+                    .filter(Boolean)
+                    .join(' · ');
+            };
+
+            creadas = rutinas
+                .filter(
+                    (rutina) =>
+                        rutina.creadorId !== undefined &&
+                        String(rutina.creadorId) === String(sesion.id),
+                )
+                .map((rutina) => ({
+                    id: rutina.id,
+                    titulo: rutina.titulo || '',
+                    descripcion: rutina.descripcion || '',
+                    meta: metaDe(rutina),
+                    esMia: true,
+                    guardadoId: null,
+                    orden: Number(rutina.id) || 0,
+                    sinRutina: false,
+                }));
+
+            const porId = new Map(rutinas.map((rutina) => [String(rutina.id), rutina]));
+            guardadosDelUsuario = guardadosTodos.filter(
+                (guardado) => String(guardado.usuarioId) === String(sesion.id),
+            );
+
+            guardadas = guardadosDelUsuario.map((guardado) => {
+                const rutina = porId.get(String(guardado.rutinaId));
+                if (!rutina) {
+                    return {
+                        id: guardado.rutinaId,
+                        titulo: 'Rutina no disponible',
+                        descripcion: '',
+                        meta: 'Esta rutina ya no está en la biblioteca.',
+                        esMia: false,
+                        guardadoId: guardado.id,
+                        orden: Number(guardado.id) || 0,
+                        sinRutina: true,
+                    };
+                }
+
+                return {
+                    id: rutina.id,
+                    titulo: rutina.titulo || '',
+                    descripcion: rutina.descripcion || '',
+                    meta: metaDe(rutina),
+                    esMia:
+                        rutina.creadorId !== undefined &&
+                        String(rutina.creadorId) === String(sesion.id),
+                    guardadoId: guardado.id,
+                    orden: Number(guardado.id) || 0,
+                    sinRutina: false,
+                };
+            });
+
+            if (estadoBib) estadoBib.textContent = '';
+            actualizarContadoresBib();
+            aplicarFiltrosBib();
+        } catch (error) {
+            if (!esVigente()) return;
+            renderEstado(
+                raiz.querySelector('#biblioteca-creadas-list'),
+                'No se pudo cargar tu biblioteca.',
+            );
+            renderEstado(
+                raiz.querySelector('#biblioteca-guardadas-list'),
+                'No se pudo cargar tu biblioteca.',
+            );
+            if (estadoBib) {
+                estadoBib.textContent =
+                    `No se pudo cargar tu biblioteca: ${error.message}. Comprueba que la API está en marcha (npm run api).`;
+            }
+        }
+    })();
+
+    return () => {
+        buscador?.removeEventListener('input', alCambiarFiltrosBib);
+        origen?.removeEventListener('change', alCambiarFiltrosBib);
+        orden?.removeEventListener('change', alCambiarFiltrosBib);
+        formBiblioteca?.removeEventListener('submit', alEnviarBib);
+        resultados?.removeEventListener('click', alPulsarQuitarBib);
+
+        // M-01: al salir no quedan datos de esta sesión en el DOM.
+        creadas = [];
+        guardadas = [];
+        guardadosDelUsuario = [];
+        if (estadoBib) estadoBib.textContent = '';
+        raiz.querySelector('#biblioteca-creadas-list')?.replaceChildren();
+        raiz.querySelector('#biblioteca-guardadas-list')?.replaceChildren();
+        const contadorBib = raiz.querySelector('#biblioteca-count');
+        if (contadorBib) contadorBib.textContent = '';
+        if (buscador) buscador.value = '';
+        if (origen) origen.value = 'all';
+        if (orden) orden.value = 'recent';
     };
 }
 
