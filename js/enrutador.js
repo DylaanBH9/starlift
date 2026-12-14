@@ -12,6 +12,7 @@ export class Enrutador {
     #secuencia = 0;
     #limpiarVistaActiva = null;
     #rutaPendiente = null;
+    #avisoSesion = false;
 
     constructor(rutas, alMostrar) {
         this.#rutas = rutas;
@@ -74,6 +75,7 @@ export class Enrutador {
         // al login guardando ya su destino final, #/biblioteca).
         if (entrada.requiereSesion && !this.#haySesion()) {
             this.#rutaPendiente = entrada.redirigeA ?? ruta;
+            this.#avisoSesion = true;
             this.navegar('/login', { replace: true });
             return;
         }
@@ -155,8 +157,10 @@ export class Enrutador {
         if (entrada.titulo) document.title = entrada.titulo;
         if (this.#alMostrar) this.#alMostrar(contexto.ruta);
 
+        contexto.avisoSesionRequerida = this.#avisoSesion;
         const limpieza =
             typeof entrada.iniciar === 'function' ? entrada.iniciar(contexto) : null;
+        this.#avisoSesion = false;
         this.#limpiarVistaActiva = typeof limpieza === 'function' ? limpieza : null;
 
         window.scrollTo(0, 0);

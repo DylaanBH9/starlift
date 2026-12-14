@@ -183,12 +183,31 @@ export async function obtenerTexto(ruta) {
 const CLAVE_SESION = 'starlift_sesion';
 
 export function guardarSesion(usuario) {
-    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuario));
+    // Q11 (Hito 4): solo se persiste lo imprescindible para la sesión
+    // simulada, nunca la contraseña ni campos extra del formulario o la API.
+    const sesionSegura = {
+        id: usuario?.id,
+        usuario: usuario?.usuario,
+        email: usuario?.email,
+    };
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesionSegura));
 }
 
 export function leerSesion() {
     try {
-        return JSON.parse(sessionStorage.getItem(CLAVE_SESION));
+        const sesion = JSON.parse(sessionStorage.getItem(CLAVE_SESION));
+
+        // Q11: cualquier dato roto, incompleto o con otra forma se trata
+        // como «sin sesión» en vez de propagarse a quien la lea.
+        if (!sesion || typeof sesion !== 'object' || Array.isArray(sesion)) return null;
+        if (typeof sesion.usuario !== 'string' || !sesion.usuario.trim()) return null;
+        if (typeof sesion.email !== 'string' || !sesion.email.trim()) return null;
+        const idValido =
+            (typeof sesion.id === 'number' && Number.isFinite(sesion.id)) ||
+            (typeof sesion.id === 'string' && sesion.id.trim() !== '');
+        if (!idValido) return null;
+
+        return { id: sesion.id, usuario: sesion.usuario, email: sesion.email };
     } catch {
         return null;
     }

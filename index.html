@@ -20,7 +20,7 @@
 
     <nav class="main-nav" aria-label="Principal">
         <ul class="main-nav__list o-cluster">
-            <li><a href="contacto.html" class="main-nav__link">Contacto</a></li>
+            <li><a href="#/contacto" class="main-nav__link">Contacto</a></li>
             <li><a href="#caracteristicas" class="main-nav__link">Características</a></li>
             <li><a href="#/comunidad" class="main-nav__link">Comunidades</a></li>
         </ul>
@@ -28,7 +28,7 @@
 
     <menu class="header__actions o-cluster">
         <li id="session-slot" class="o-cluster"></li>
-        <li><a href="login.html" class="button">Registrarse</a></li>
+        <li><a href="#/login" class="button">Registrarse</a></li>
     </menu>
 </header>
 
@@ -42,8 +42,8 @@
                 Crea, comparte y puntúa rutinas. Cuida tu técnica con las notas de tus compañeros y sigue tu entrenamiento sin perder el ritmo.
             </p>
             <menu class="hero__actions o-stack">
-                <li><a href="login.html" class="button button--block">Empieza gratis</a></li>
-                <li><a href="login.html" class="button button--secondary button--block">Iniciar sesión</a></li>
+                <li><a href="#/login" class="button button--block">Empieza gratis</a></li>
+                <li><a href="#/login" class="button button--secondary button--block">Iniciar sesión</a></li>
             </menu>
         </div>
 
@@ -246,6 +246,211 @@
         </aside>
     </section>
 </section>
+
+<section data-vista="login" hidden>
+    <div class="auth">
+        <div class="auth__intro o-stack">
+            <p class="auth__eyebrow">TU ENTRENAMIENTO, EN UN LUGAR</p>
+            <h1 class="auth__title">Entrena sin dudas, comparte tu progreso.</h1>
+            <p class="auth__description">
+                Guarda tus rutinas, consulta las notas técnicas y lleva el seguimiento de cada serie.
+            </p>
+            <p class="auth__pillars">Crea · Comparte · Entrena</p>
+        </div>
+
+        <section class="card card--auth o-stack" aria-labelledby="auth-heading">
+            <header class="card__header">
+                <h2 class="card__title card__title--auth" id="auth-heading">Iniciar sesión</h2>
+                <p class="card__subtitle" id="auth-subtitle">Accede a tus rutinas y continúa tu entrenamiento.</p>
+            </header>
+
+            <fieldset class="card__mode mode-toggle">
+                <legend class="u-visually-hidden">Modo de acceso</legend>
+                <label class="slot slot--mode">
+                    <input class="slot__input slot__input--hidden auth-mode-input auth-mode-input--login" type="radio" name="auth-mode" value="login" checked>
+                    Iniciar sesión
+                </label>
+                <label class="slot slot--mode">
+                    <input class="slot__input slot__input--hidden auth-mode-input auth-mode-input--register" type="radio" name="auth-mode" value="register">
+                    Registrarse
+                </label>
+            </fieldset>
+
+            <!-- FORMULARIO 1: INICIAR SESIÓN (HITO 3: usuario + correo, sin contraseña) -->
+            <form id="form-login" class="o-stack auth-fields auth-fields--login" novalidate>
+                <p class="field">
+                    <label class="field__label" for="login-usuario">Nombre de usuario</label>
+                    <input class="input" type="text" id="login-usuario" name="usuario" placeholder="ej. KevinBH" required minlength="3" maxlength="20" autocomplete="username" aria-describedby="error-login-usuario">
+                    <small id="error-login-usuario" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field">
+                    <label class="field__label" for="login-email">Correo electrónico</label>
+                    <input class="input" type="email" id="login-email" name="email" placeholder="correo@ejemplo.com" autocomplete="email" required aria-describedby="error-login-email">
+                    <small id="error-login-email" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <!-- Mensaje de acceso fallido, junto al formulario y sin alert -->
+                <p id="error-login-form" class="form-error" aria-live="polite"></p>
+
+                <button type="submit" class="button button--block">Iniciar sesión</button>
+            </form>
+
+            <!-- FORMULARIO 2: REGISTRO (HITO 2) -->
+            <form id="form-registro" class="o-stack auth-fields auth-fields--register" novalidate hidden>
+                <input type="hidden" id="reg-id" name="id">
+
+                <p class="field">
+                    <label class="field__label" for="reg-usuario">Nombre de usuario</label>
+                    <input class="input" type="text" id="reg-usuario" name="usuario" placeholder="ej. kevinbh" required minlength="3" maxlength="20" autocomplete="username" aria-describedby="error-reg-usuario">
+                    <small id="error-reg-usuario" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field">
+                    <label class="field__label" for="reg-email">Correo electrónico</label>
+                    <input class="input" type="email" id="reg-email" name="email" placeholder="correo@ejemplo.com" required autocomplete="email" aria-describedby="error-reg-email">
+                    <small id="error-reg-email" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <!-- HITO 3: al editar un usuario este grupo se oculta, porque
+                     la contraseña nunca se guarda y no hay nada que pedir -->
+                <fieldset class="o-stack" id="reg-password-group">
+                    <legend class="u-visually-hidden">Contraseña</legend>
+                    <p class="field">
+                        <label class="field__label" for="reg-password">Contraseña</label>
+                        <input class="input" type="password" id="reg-password" name="password" required minlength="8" aria-describedby="hint-reg-password error-reg-password" autocomplete="new-password">
+                        <small id="hint-reg-password" class="field__hint">Mínimo 8 caracteres, una mayúscula y un número.</small>
+                        <small id="error-reg-password" class="form-error" aria-live="polite"></small>
+                    </p>
+
+                    <p class="field">
+                        <label class="field__label" for="reg-password-repeat">Repetir contraseña</label>
+                        <input class="input" type="password" id="reg-password-repeat" name="passwordRepeat" required minlength="8" autocomplete="new-password" aria-describedby="error-reg-password-repeat">
+                        <small id="error-reg-password-repeat" class="form-error" aria-live="polite"></small>
+                    </p>
+
+                    <label class="choice" for="reg-show-password">
+                        <input class="choice__control" type="checkbox" id="reg-show-password">
+                        Mostrar contraseñas
+                    </label>
+                </fieldset>
+
+                <p class="field">
+                    <label class="field__label" for="reg-fecha-nacimiento">Fecha de nacimiento</label>
+                    <input class="input" type="date" id="reg-fecha-nacimiento" name="fechaNacimiento" required min="1920-01-01" aria-describedby="error-reg-fecha-nacimiento">
+                    <small id="error-reg-fecha-nacimiento" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field o-cluster">
+                    <label class="choice" for="reg-condiciones">
+                        <input class="choice__control" type="checkbox" id="reg-condiciones" name="condiciones" required aria-describedby="error-reg-condiciones">
+                        Acepto las condiciones de uso y privacidad.
+                    </label>
+                    <button type="button" id="abrir-condiciones" class="field__hint field__hint--action">Ver condiciones</button>
+                    <small id="error-reg-condiciones" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p id="error-reg-form" class="form-error" aria-live="polite"></p>
+
+                <menu class="o-stack">
+                    <li><button type="submit" id="reg-btn-submit" class="button button--block">Registrarse</button></li>
+                    <li><button type="button" id="reg-btn-cancelar" class="button button--secondary button--block" hidden>Cancelar edición</button></li>
+                </menu>
+            </form>
+
+            <footer class="card__footer o-stack">
+                <a href="#/comunidad" class="card__forgot">Entrar directamente a la comunidad →</a>
+                <p class="note">Sin tarjetas de crédito. Acceso a tus rutinas.</p>
+            </footer>
+        </section>
+    </div>
+
+    <section class="o-stack" aria-labelledby="titulo-usuarios">
+        <header class="page-header">
+            <h2 id="titulo-usuarios">Usuarios</h2>
+            <output id="usuarios-count" class="results__count">0 usuarios registrados</output>
+            <p id="usuarios-estado" class="form-error" aria-live="polite"></p>
+        </header>
+        <ul id="usuarios-list" class="o-grid"></ul>
+    </section>
+</section>
+
+<section data-vista="contacto" hidden>
+    <nav aria-label="Volver">
+        <a href="#/comunidad" class="back-link">← Volver a la comunidad</a>
+    </nav>
+
+    <header class="page-header">
+        <h1>Soporte y reportar errores</h1>
+        <p class="page-header__subtitle">Informa de un fallo en una rutina, propón mejoras o solicita ayuda.</p>
+    </header>
+
+    <section class="split" aria-label="Formulario de contacto e historial">
+        <article class="split__primary card o-stack">
+            <h2>Enviar consulta o incidencia</h2>
+
+            <form id="form-contacto" class="o-stack" novalidate>
+                <p class="field">
+                    <label class="field__label" for="contacto-nombre">Nombre</label>
+                    <input class="input" type="text" id="contacto-nombre" name="nombre" placeholder="Tu nombre" required minlength="2" maxlength="60" autocomplete="name" aria-describedby="error-contacto-nombre">
+                    <small id="error-contacto-nombre" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field">
+                    <label class="field__label" for="contacto-email">Correo electrónico</label>
+                    <input class="input" type="email" id="contacto-email" name="email" placeholder="correo@ejemplo.com" required autocomplete="email" aria-describedby="error-contacto-email">
+                    <small id="error-contacto-email" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field">
+                    <label class="field__label" for="contacto-telefono">Teléfono (opcional)</label>
+                    <input class="input" type="tel" id="contacto-telefono" name="telefono" maxlength="15" autocomplete="tel" placeholder="612 345 678" aria-describedby="error-contacto-telefono">
+                    <small id="error-contacto-telefono" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field">
+                    <label class="choice" for="contacto-prefiere-llamada">
+                        <input class="choice__control" type="checkbox" id="contacto-prefiere-llamada" name="prefiereLlamada">
+                        Prefiero que me llaméis
+                    </label>
+                </p>
+
+                <p class="field">
+                    <label class="field__label" for="contacto-motivo">Motivo</label>
+                    <select class="input input--select" id="contacto-motivo" name="motivo" required aria-describedby="error-contacto-motivo">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="reportar-error">Reportar un error en la app o en una rutina</option>
+                        <option value="incidencia-ejercicio">Incidencia con un ejercicio o nota técnica</option>
+                        <option value="proponer-rutina">Proponer una rutina destacada</option>
+                        <option value="sugerencia">Sugerencia de mejora</option>
+                    </select>
+                    <small id="error-contacto-motivo" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <p class="field">
+                    <label class="field__label" for="contacto-mensaje">Mensaje</label>
+                    <textarea class="input" id="contacto-mensaje" name="mensaje" rows="4" required minlength="20" maxlength="300" aria-describedby="contacto-contador error-contacto-mensaje" placeholder="Describe el error o tu consulta..."></textarea>
+                    <output id="contacto-contador" for="contacto-mensaje" class="field__hint">0 / 300 caracteres (mínimo 20)</output>
+                    <small id="error-contacto-mensaje" class="form-error" aria-live="polite"></small>
+                </p>
+
+                <button type="submit" class="button">Enviar mensaje</button>
+            </form>
+        </article>
+
+        <aside class="o-stack" aria-label="Ayuda e historial de mensajes">
+            <article class="card o-stack">
+                <h2>Ayuda rápida</h2>
+                <p id="ayuda-texto" class="u-ayuda-texto note">Cargando ayuda…</p>
+            </article>
+
+            <h2 id="titulo-mensajes">Mensajes enviados</h2>
+            <output id="mensajes-count" class="results__count">0 mensajes enviados</output>
+            <p id="mensajes-estado" class="form-error" aria-live="polite"></p>
+            <ul id="mensajes-list" class="o-stack"></ul>
+        </aside>
+    </section>
+</section>
 </main>
 
 <footer class="footer o-container">
@@ -253,11 +458,22 @@
         <ul class="footer-nav__list o-cluster">
             <li><a href="contacto.html" class="footer-nav__link">Privacidad</a></li>
             <li><a href="contacto.html" class="footer-nav__link">Términos</a></li>
-            <li><a href="contacto.html" class="footer-nav__link">Contacto</a></li>
+            <li><a href="#/contacto" class="footer-nav__link">Contacto</a></li>
         </ul>
     </nav>
     <p class="footer__copyright">© 2026 StarLift. Todos los derechos reservados.</p>
 </footer>
+
+<dialog id="dialog-condiciones" class="card o-stack" aria-labelledby="titulo-condiciones">
+    <h2 id="titulo-condiciones">Condiciones de uso y privacidad</h2>
+    <p class="note">
+        StarLift guarda tu nombre de usuario, correo y fecha de nacimiento en su servidor para gestionar tus perfiles de entrenamiento. La contraseña nunca se almacena.
+    </p>
+    <p class="note">
+        Por seguridad, tu contraseña no se almacena ni se comparte con terceros. Debes tener al menos 16 años para registrarte.
+    </p>
+    <button type="button" id="cerrar-condiciones" class="button button--block">Entendido</button>
+</dialog>
 
 </body>
 </html>

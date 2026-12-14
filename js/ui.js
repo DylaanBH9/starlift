@@ -193,7 +193,7 @@ export function renderSesion(sesion) {
 
     if (!sesion) {
         const enlace = document.createElement('a');
-        enlace.href = 'login.html';
+        enlace.href = document.querySelector('[data-vista="portada"]') ? '#/login' : 'login.html';
         enlace.className = 'button button--secondary';
         enlace.textContent = 'Iniciar sesión';
         slot.append(enlace);

@@ -50,6 +50,8 @@ document.addEventListener('click', (e) => {
     if (!e.target.closest('#btn-cerrar-sesion')) return;
 
     borrarSesion();
+    document.dispatchEvent(new CustomEvent('sesion-cambiada'));
+    enrutador?.tomarRutaPendiente();
     actualizarCabecera();
     enrutador?.navegar('/', { replace: true });
 });
@@ -110,33 +112,54 @@ function iniciarComunidad(contexto) {
     const esVigente =
         typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
     let temporizador = null;
+    let peticionId = 0;
 
+    // m-02: cada petición captura su número; si llega otra búsqueda antes
+    // de que responda la anterior, la vieja no pinta aunque siga vigente la vista.
+    const alCargar = () => {
+        peticionId += 1;
+        const mia = peticionId;
+        return cargarRutinas(() => esVigente() && mia === peticionId);
+    };
     const alEscribir = () => {
         clearTimeout(temporizador);
-        temporizador = setTimeout(() => cargarRutinas(esVigente), 300);
+        temporizador = setTimeout(alCargar, 300);
     };
-    const alCambiar = () => cargarRutinas(esVigente);
     const alEnviar = (e) => e.preventDefault();
 
     inputBuscar?.addEventListener('input', alEscribir);
     [selectCategoria, selectNivel, selectOrden].forEach((select) => {
-        select?.addEventListener('change', alCambiar);
+        select?.addEventListener('change', alCargar);
     });
     formFiltros?.addEventListener('submit', alEnviar);
 
-    cargarRutinas(esVigente);
+    alCargar();
 
     return () => {
+        peticionId += 1;
         clearTimeout(temporizador);
         inputBuscar?.removeEventListener('input', alEscribir);
         [selectCategoria, selectNivel, selectOrden].forEach((select) => {
-            select?.removeEventListener('change', alCambiar);
+            select?.removeEventListener('change', alCargar);
         });
         formFiltros?.removeEventListener('submit', alEnviar);
     };
 }
 
 const contenedorDetalle = document.querySelector('#detalle-rutina');
+
+// Al entrar a #/login tras la guarda de sesión se avisa en el propio
+// formulario; sin esa procedencia el aviso no se muestra.
+function alEntrarLogin(contexto) {
+    const aviso = document.querySelector('#error-login-form');
+    if (!aviso) return;
+
+    if (contexto?.avisoSesionRequerida) {
+        aviso.textContent = 'Inicia sesión para continuar.';
+    } else if (aviso.textContent === 'Inicia sesión para continuar.') {
+        aviso.textContent = '';
+    }
+}
 
 // HITO 4 · Enrutador SPA: solo actúa en la shell (index.html con vistas);
 // en las páginas antiguas aún sin migrar el listado se inicia como antes.
@@ -170,7 +193,24 @@ if (document.querySelector('[data-vista="portada"]')) {
                 titulo: 'Detalle de rutina · Starlift',
                 iniciar: iniciarDetalle,
             },
+            {
+                ruta: '/login',
+                vista: 'login',
+                requiereSesion: false,
+                titulo: 'Acceso y Registro · Starlift',
+                iniciar: alEntrarLogin,
+            },
+            {
+                ruta: '/contacto',
+                vista: 'contacto',
+                requiereSesion: false,
+                titulo: 'Soporte y Contacto · Starlift',
+            },
+            { ruta: '/crear-rutina', vista: 'crear-rutina', requiereSesion: true },
+            { ruta: '/crear-rutina/:id', vista: 'crear-rutina', requiereSesion: true },
+            { ruta: '/biblioteca', vista: 'biblioteca', requiereSesion: true },
             { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
+            { ruta: '/tracker/:id', vista: 'tracker', requiereSesion: true },
         ],
         (ruta) => marcarNavegacionActiva(ruta),
     );
@@ -197,6 +237,16 @@ function iniciarDetalle(contexto) {
     }
 
     const idBuscado = Number(idTexto);
+
+    // m-01: al entrar con id válido se vacía la ficha anterior antes de
+    // pedir datos, sin pasar por renderDetalleRutina(null) («no encontrada»).
+    ['#detalle-tag', '#detalle-autor', '#detalle-valoracion', '#detalle-descripcion', '#detalle-resumen', '#detalle-categoria-desc']
+        .forEach((selector) => {
+            const elemento = document.querySelector(selector);
+            if (elemento) elemento.textContent = '';
+        });
+    document.querySelector('#detalle-ejercicios')?.replaceChildren();
+    document.querySelector('#detalle-hermanas')?.replaceChildren();
     document.querySelector('#detalle-titulo').textContent = 'Cargando rutina...';
 
     (async () => {
@@ -366,6 +416,12 @@ if (formRegistro && formLogin) {
             formLogin.reset();
             limpiar();
             document.dispatchEvent(new CustomEvent('sesion-cambiada'));
+
+            // R2: si la guarda dejó una ruta interna pendiente, se vuelve a
+            // ella y queda consumida; sin pendiente se permanece en #/login.
+            // El destino sale de la tabla del router, nunca de la URL libre.
+            const destinoPendiente = enrutador?.tomarRutaPendiente();
+            if (destinoPendiente) enrutador.navegar(destinoPendiente, { replace: true });
         },
     );
 
