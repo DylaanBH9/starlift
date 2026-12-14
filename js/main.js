@@ -76,7 +76,7 @@ function rellenarCategorias(categorias) {
     selectCategoria.dataset.relleno = '1';
 }
 
-async function cargarRutinas() {
+async function cargarRutinas(esVigente = () => true) {
     renderEstado(contenedorListado, 'Cargando rutinas…');
 
     const parametros = new URLSearchParams();
@@ -93,43 +93,50 @@ async function cargarRutinas() {
             obtenerTodos('categorias'),
             obtenerTodos('rutinas', parametros),
         ]);
+        if (!esVigente()) return;
         rellenarCategorias(categorias);
         renderListadoRutinas(rutinas, categorias, contenedorListado, templateTarjeta, contadorListado);
     } catch (error) {
+        if (!esVigente()) return;
         renderEstado(contenedorListado, `${error.message}. Comprueba que la API está en marcha (npm run api).`);
     }
 }
 
 const formFiltros = document.querySelector('.filters__form');
 
-function iniciarComunidad() {
+function iniciarComunidad(contexto) {
     if (!contenedorListado || !templateTarjeta) return () => {};
 
+    const esVigente =
+        typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
     let temporizador = null;
 
     const alEscribir = () => {
         clearTimeout(temporizador);
-        temporizador = setTimeout(cargarRutinas, 300);
+        temporizador = setTimeout(() => cargarRutinas(esVigente), 300);
     };
+    const alCambiar = () => cargarRutinas(esVigente);
     const alEnviar = (e) => e.preventDefault();
 
     inputBuscar?.addEventListener('input', alEscribir);
     [selectCategoria, selectNivel, selectOrden].forEach((select) => {
-        select?.addEventListener('change', cargarRutinas);
+        select?.addEventListener('change', alCambiar);
     });
     formFiltros?.addEventListener('submit', alEnviar);
 
-    cargarRutinas();
+    cargarRutinas(esVigente);
 
     return () => {
         clearTimeout(temporizador);
         inputBuscar?.removeEventListener('input', alEscribir);
         [selectCategoria, selectNivel, selectOrden].forEach((select) => {
-            select?.removeEventListener('change', cargarRutinas);
+            select?.removeEventListener('change', alCambiar);
         });
         formFiltros?.removeEventListener('submit', alEnviar);
     };
 }
+
+const contenedorDetalle = document.querySelector('#detalle-rutina');
 
 // HITO 4 · Enrutador SPA: solo actúa en la shell (index.html con vistas);
 // en las páginas antiguas aún sin migrar el listado se inicia como antes.
@@ -149,6 +156,20 @@ if (document.querySelector('[data-vista="portada"]')) {
                 titulo: 'Rutinas de la comunidad · Starlift',
                 iniciar: iniciarComunidad,
             },
+            {
+                ruta: '/rutina',
+                vista: 'detalle',
+                requiereSesion: false,
+                titulo: 'Detalle de rutina · Starlift',
+                iniciar: iniciarDetalle,
+            },
+            {
+                ruta: '/rutina/:id',
+                vista: 'detalle',
+                requiereSesion: false,
+                titulo: 'Detalle de rutina · Starlift',
+                iniciar: iniciarDetalle,
+            },
             { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
         ],
         (ruta) => marcarNavegacionActiva(ruta),
@@ -159,41 +180,64 @@ if (document.querySelector('[data-vista="portada"]')) {
     iniciarComunidad();
 }
 
-// HITO 1 + 3 · Detalle de rutina: se pide al servidor solo la rutina pedida
+// HITO 1 + 3 · Detalle de rutina: se pide al servidor solo la rutina pedida.
+// Q5: sin id, con id inválido o inexistente se muestra «Rutina no encontrada»
+// (nunca la primera rutina como fallback).
 
-const contenedorDetalle = document.querySelector('#detalle-rutina');
+function iniciarDetalle(contexto) {
+    if (!contenedorDetalle) return () => {};
 
-if (contenedorDetalle) {
+    const esVigente =
+        typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
+    const idTexto = contexto?.parametros?.id ?? null;
+
+    if (contexto?.idInvalido || !idTexto) {
+        renderDetalleRutina(null, [], []);
+        return () => {};
+    }
+
+    const idBuscado = Number(idTexto);
+    document.querySelector('#detalle-titulo').textContent = 'Cargando rutina...';
+
     (async () => {
-        const params = new URLSearchParams(window.location.search);
-        const idBuscado = Number(params.get('id'));
-
         try {
             const categorias = await obtenerTodos('categorias');
+            if (!esVigente()) return;
 
-            let rutina = null;
-            if (idBuscado) {
-                rutina = await obtenerPorId('rutinas', idBuscado);
-            } else {
-                const todas = await obtenerTodos('rutinas');
-                rutina = todas[0] || null;
-            }
+            const rutina = await obtenerPorId('rutinas', idBuscado);
+            if (!esVigente()) return;
 
             let hermanas = [];
             if (rutina) {
                 const filtroCategoria = new URLSearchParams({ categoriaId: rutina.categoriaId });
                 hermanas = (await obtenerTodos('rutinas', filtroCategoria))
                     .filter((item) => item.id !== rutina.id);
+                if (!esVigente()) return;
             }
 
             renderDetalleRutina(rutina, categorias, hermanas);
-        } catch {
+        } catch (error) {
+            if (!esVigente()) return;
+
             renderDetalleRutina(null, [], []);
-            document.querySelector('#detalle-titulo').textContent = 'Error de conexión';
-            document.querySelector('#detalle-descripcion').textContent =
-                'No se ha podido cargar la rutina. Comprueba que la API está en marcha (npm run api).';
+            if (!/^Error 404 /.test(error.message)) {
+                document.querySelector('#detalle-titulo').textContent = 'Error de conexión';
+                document.querySelector('#detalle-descripcion').textContent =
+                    'No se ha podido cargar la rutina. Comprueba que la API está en marcha (npm run api).';
+            }
         }
     })();
+
+    return () => {};
+}
+
+// Página antigua aún sin migrar: el id llega por query (?id=) en vez de por ruta.
+if (contenedorDetalle && !document.querySelector('[data-vista="portada"]')) {
+    const idAntiguo = new URLSearchParams(window.location.search).get('id');
+    iniciarDetalle({
+        parametros: { id: idAntiguo },
+        idInvalido: !idAntiguo || !/^\d+$/.test(idAntiguo) || Number(idAntiguo) === 0,
+    });
 }
 
 // HITO 2 · Conexión genérica de formularios

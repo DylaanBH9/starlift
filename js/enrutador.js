@@ -9,6 +9,7 @@ export class Enrutador {
     #alMostrar;
     #vistaActiva = null;
     #rutaActual = null;
+    #secuencia = 0;
     #limpiarVistaActiva = null;
     #rutaPendiente = null;
 
@@ -128,6 +129,11 @@ export class Enrutador {
     }
 
     #mostrar(entrada, contexto) {
+        // Cada navegación invalida las cargas async de la vista anterior:
+        // la init recibe esVigente() y lo comprueba tras cada await.
+        const secuencia = ++this.#secuencia;
+        contexto.esVigente = () => secuencia === this.#secuencia;
+
         if (this.#limpiarVistaActiva) {
             this.#limpiarVistaActiva();
             this.#limpiarVistaActiva = null;

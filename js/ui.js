@@ -1,15 +1,27 @@
 export function marcarNavegacionActiva(ruta) {
     // En la SPA manda la ruta hash del enrutador; sin argumento (páginas
     // antiguas aún sin migrar) se conserva el comportamiento por pathname.
+    // El detalle cuenta como comunidad: se llega desde el listado.
     const rutaActual = ruta ?? window.location.pathname.split('/').pop() ?? 'index.html';
-    const enlaces = document.querySelectorAll('header nav a');
+    const esComunidad =
+        rutaActual === '/comunidad' || rutaActual.startsWith('/rutina');
+    const enlaces = document.querySelectorAll('header nav a, .top-nav a');
 
     enlaces.forEach((enlace) => {
         const href = enlace.getAttribute('href');
-        if (href === rutaActual || href === `#${rutaActual}`) {
+        const activo =
+            href === rutaActual ||
+            href === `#${rutaActual}` ||
+            (esComunidad && href === '#/comunidad');
+
+        if (activo) {
             enlace.setAttribute('aria-current', 'page');
         } else {
             enlace.removeAttribute('aria-current');
+        }
+
+        if (enlace.classList.contains('icon-button--link')) {
+            enlace.classList.toggle('icon-button--active', activo);
         }
     });
 }
@@ -62,7 +74,7 @@ export function renderListadoRutinas(rutinas, categorias, contenedor, template, 
         clon.querySelector('.card__meta').textContent = `${rutina.valoracion}/5 (${rutina.totalValoraciones} valoraciones) · ${rutina.guardados} guardados`;
 
         const enlaceDetalle = clon.querySelector('.card__link');
-        enlaceDetalle.href = `detalle-rutina.html?id=${encodeURIComponent(rutina.id)}`;
+        enlaceDetalle.href = `#/rutina/${encodeURIComponent(rutina.id)}`;
 
         contenedor.append(clon);
     });
@@ -75,6 +87,14 @@ export function renderDetalleRutina(rutina, categorias, rutinas = []) {
     if (!rutina) {
         document.querySelector('#detalle-titulo').textContent = 'Rutina no encontrada';
         document.querySelector('#detalle-descripcion').textContent = 'La rutina solicitada no existe o ha sido eliminada.';
+        // Sin resto de la rutina anterior si se entra desde otra ficha (SPA).
+        ['#detalle-tag', '#detalle-autor', '#detalle-valoracion', '#detalle-resumen', '#detalle-categoria-desc']
+            .forEach((selector) => {
+                const elemento = document.querySelector(selector);
+                if (elemento) elemento.textContent = '';
+            });
+        document.querySelector('#detalle-ejercicios')?.replaceChildren();
+        document.querySelector('#detalle-hermanas')?.replaceChildren();
         return;
     }
 
@@ -136,7 +156,7 @@ export function renderDetalleRutina(rutina, categorias, rutinas = []) {
             rutinasHermanas.forEach((hermana) => {
                 const li = document.createElement('li');
                 const enlace = document.createElement('a');
-                enlace.href = `detalle-rutina.html?id=${hermana.id}`;
+                enlace.href = `#/rutina/${encodeURIComponent(hermana.id)}`;
                 enlace.className = 'card__action-link';
                 enlace.textContent = `${hermana.titulo} · ${hermana.duracion}`;
                 li.append(enlace);
