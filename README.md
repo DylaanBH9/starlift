@@ -64,26 +64,26 @@ Los datos viven en el fichero `db.json` de la raíz. En local los sirve una API 
 | 2 | **Listado dinámico de rutinas** en la comunidad cruzando categorías y creadores | Completado |
 | 3 | **Vista de detalle de rutina** con ejercicios, series, repeticiones y notas técnicas fijadas | Completado |
 | 4 | **Capa de persistencia (`almacen.js`) y validación (`validacion.js`)** en `localStorage` y cookies | Completado |
-| 5 | **Registro, edición y listado de usuarios** en `login.html` sin guardar contraseñas en claro | Completado |
-| 6 | **Formulario de contacto y soporte** en `contacto.html` con validación cruzada, cookie e historial | Completado |
+| 5 | **Registro, edición y listado de usuarios** en la vista `#/login` sin guardar contraseñas en claro | Completado |
+| 6 | **Formulario de contacto y soporte** en la vista `#/contacto` con validación cruzada, cookie e historial | Completado |
 | 7 | **Filtrado, búsqueda en tiempo real y ordenación** por tipo de entrenamiento, nivel y texto, resueltos por el servidor | Completado |
-| 8 | **Formulario de creación y edición de rutinas** con validación en cliente y ejercicios dinámicos | Pendiente |
-| 9 | **Persistencia local de rutinas** propias y guardadas en `biblioteca.html` | Pendiente |
-| 10 | **Modo Tracker interactivo** con cronómetro de sesión y progreso de series completadas | Pendiente |
+| 8 | **Formulario de creación y edición de rutinas** con validación en cliente y ejercicios dinámicos | Completado |
+| 9 | **Rutinas propias y guardadas** en la vista Biblioteca (`#/biblioteca`), persistidas vía la API falsa / modo estático | Completado |
+| 10 | **Modo Tracker interactivo** con cronómetro de sesión y progreso de series completadas | Completado |
 | 11 | **Sistema de reseñas y valoraciones** en la ficha de cada rutina | Pendiente |
 
 ### 2. Mapa de Pantallas
 
-| Pantalla | Archivo | Propósito | Datos que muestra |
+| Pantalla | Ruta / vista en la SPA | Propósito | Datos que muestra |
 | :--- | :--- | :--- | :--- |
-| **Portada (Landing)** | `index.html` | Presentación de la plataforma y acceso rápido | Propuesta de valor, vista previa del Tracker y rutinas destacadas |
-| **Comunidad (Listado)** | `comunidad.html` | Explorador principal de entrenamientos públicos | Listado de rutinas con categoría, nivel, creador, ejercicios resumidos y valoraciones |
-| **Detalle de Rutina** | `detalle-rutina.html` | Ficha técnica completa de una rutina seleccionada | Título, categoría, duración, autor, lista completa de ejercicios con series/reps/descanso/notas técnicas y reseñas |
-| **Crear Rutina** | `crear-rutina.html` | Constructor de nuevos entrenamientos | Formulario de metadatos (nombre, categoría, nivel, visibilidad) y bloques dinámicos de ejercicios |
-| **Mi Biblioteca** | `biblioteca.html` | Colección personal de rutinas creadas y guardadas | Rutinas propias y guardadas de la comunidad con acceso directo al Tracker |
-| **Modo Tracker** | `tracker.html` | Ejecución guiada del entrenamiento serie a serie | Ejercicio activo, nota técnica fijada, carga objetivo, cronómetro y barra de progreso |
-| **Acceso y Registro** | `login.html` | Inicio de sesión, alta/edición de cuentas y gestión de usuarios | Selector de modo, formularios de acceso/registro, modal de condiciones y vista de **Usuarios** |
-| **Soporte y Contacto** | `contacto.html` | Reporte de incidencias y propuestas de rutinas | Formulario de contacto con contador de caracteres, autocompletado por cookie y vista de **Mensajes enviados** |
+| **Portada (Landing)** | `#/` en `index.html` | Presentación de la plataforma y acceso rápido | Propuesta de valor, vista previa del Tracker y rutinas destacadas |
+| **Comunidad (Listado)** | `#/comunidad` en `index.html` | Explorador principal de entrenamientos públicos | Listado de rutinas con categoría, nivel, creador, ejercicios resumidos y valoraciones |
+| **Detalle de Rutina** | `#/rutina/:id` en `index.html` | Ficha técnica completa de una rutina seleccionada | Título, categoría, duración, autor, lista completa de ejercicios con series/reps/descanso/notas técnicas y rutinas hermanas |
+| **Crear Rutina** | `#/crear-rutina` y `#/crear-rutina/:id` en `index.html` | Constructor y edición de entrenamientos | Formulario de metadatos (nombre, descripción, categoría, nivel, duración) y bloques dinámicos de ejercicios |
+| **Mi Biblioteca** | `#/biblioteca` en `index.html` | Colección personal de rutinas creadas y guardadas | Rutinas propias y guardadas de la comunidad con acceso directo al Tracker |
+| **Modo Tracker** | `#/tracker/:id` en `index.html` | Ejecución guiada del entrenamiento serie a serie | Ejercicio activo, nota técnica fijada, carga opcional en memoria, cronómetro y barra de progreso |
+| **Acceso y Registro** | `#/login` en `index.html` | Inicio de sesión, alta/edición de cuentas y gestión de usuarios | Selector de modo, formularios de acceso/registro, modal de condiciones y vista de **Usuarios** |
+| **Soporte y Contacto** | `#/contacto` en `index.html` | Reporte de incidencias y propuestas de rutinas | Formulario de contacto con contador de caracteres, autocompletado por cookie y vista de **Mensajes enviados** |
 
 ---
 
@@ -171,3 +171,50 @@ Al guardar un mensaje de contacto, `crear('mensajes', dato)` lanza:
 Es el reparto contrario al de la búsqueda del listado: en `GET /rutinas?q=full%20body&nivel=Avanzado&_sort=valoracion&_order=desc` no hay cuerpo, los criterios viajan en la URL, porque `GET` sirve para *pedir* datos filtrados, no para *mandarlos*.
 
 Con el fichero de texto la diferencia es solo el formato de llegada: `obtenerTexto('ayuda.txt')` hace un `GET` sin cuerpo igual que el de una colección, pero el servidor devuelve texto plano (`Content-Type: text/plain`), así que se lee con `response.text()` y se pinta tal cual en la página, conservando los saltos de línea con `white-space: pre-line`.
+
+---
+
+## Hito 4
+
+### Qué hace ahora la app como SPA
+
+La aplicación funciona ya como una **SPA con un único `index.html`**: las ocho pantallas del mapa son secciones de esa única página y se cambia de vista sin recargar. El estado (vista y ruta actuales, secuencia de navegación para descartar respuestas asíncronas obsoletas, limpieza de listeners y timers al salir de cada vista) vive en memoria mientras dura la visita; el Tracker mantiene además su progreso y su cronómetro solo en memoria.
+
+La navegación la resuelve un **enrutador propio**, la clase `Enrutador` de `js/enrutador.js` (instanciada una sola vez en `js/main.js`): parte el *path* por `/`, valida los parámetros `:id` como enteros positivos y solo usa `URLSearchParams` si la ruta trae *query string* tras el hash. Las URLs son **hash** (`index.html#/comunidad`, `index.html#/rutina/1`…): como el fragmento nunca llega al servidor estático, **recargar la página o pegar la URL directa en la barra de direcciones abre la misma vista sin dar 404**, tanto con Live Server en local como en la demo de GitHub Pages, sin configuración de *fallback* en el servidor. Las anclas `#contenido` (salto al contenido) y `#caracteristicas` siguen siendo anclas normales, no rutas.
+
+### Mapa ruta → vista
+
+| Ruta | Vista | ¿Pide sesión? | Sin sesión |
+| :--- | :--- | :--- | :--- |
+| `#/` | Portada | No | — |
+| `#/comunidad` | Comunidad / listado | No | — |
+| `#/rutina/:id` (y `#/rutina` sin id) | Detalle de rutina | No | Id inválido, ausente o inexistente: «Rutina no encontrada» |
+| `#/login` | Acceso y registro | No | Es el destino de la guarda (abajo) |
+| `#/contacto` | Soporte y contacto | No | — |
+| `#/crear-rutina` | Crear rutina | **Sí** | Redirige con *replace* a `#/login` con aviso |
+| `#/crear-rutina/:id` | Editar rutina | **Sí** | Redirige con *replace* a `#/login` con aviso; además solo se puede editar si `creadorId` coincide con la sesión |
+| `#/biblioteca` | Mi biblioteca | **Sí** | Redirige con *replace* a `#/login` con aviso |
+| `#/tracker` (sin id) | — (eliges rutina en la biblioteca) | **Sí** | La guarda va directa a `#/login`, sin pasar por la biblioteca |
+| `#/tracker/:id` | Modo Tracker | **Sí** | Redirige con *replace* a `#/login` con aviso |
+
+**Guarda de sesión:** las rutas marcadas comprueban la sesión *antes* de pintar la vista o pedir sus datos, reutilizando `leerSesion()` de `js/almacen.js`. Si no hay sesión válida, el destino interno pedido se guarda solo en memoria (nunca en la URL), se va a `#/login` con *replace* mostrando el aviso «Inicia sesión para continuar.» junto al formulario, y al iniciar sesión se vuelve a esa ruta consumiéndola una sola vez; si no había ruta pendiente, la app se queda en `#/login` (el registro por sí solo no inicia sesión). Al cerrar sesión se limpia `sessionStorage`, la ruta pendiente y la interfaz dependiente de la sesión (cabecera y botones de gestión), y se vuelve a `#/` con *replace*. Cualquier ruta desconocida redirige a la portada.
+
+### Datos, sesión y vistas propias
+
+Se conserva lo de los hitos anteriores: los datos siguen viniendo de `js/almacen.js` (API falsa con json-server en local y modo estático con `db.json`/`localStorage` en la demo publicada), la búsqueda/filtros/ordenación del listado se resuelven en el servidor, los formularios validan con `js/validacion.js` como en el Hito 2 y todo se pinta con `textContent`/nodos (la ayuda de `ayuda.txt` incluida), sin `innerHTML`.
+
+La sesión sigue siendo la **simulada** del Hito 3 —sin contraseña real y guardada en `sessionStorage` solo con `id`, `usuario` y `email`; `leerSesion()` valida esa forma y devuelve `null` ante datos rotos o incompletos—. Como ya se explica en la sección del Hito 3, la guarda es control de flujo en el cliente, no seguridad real: la API falsa no autentica, y ningún control de la SPA debe venderse como protección verificada en servidor.
+
+Las vistas propias funcionan ya dentro de la SPA:
+
+- **Crear/editar rutina:** ejercicios dinámicos (añadir/quitar filas desde una plantilla) con validación de textos y números. Al crear, el `creadorId` se asigna en código desde la sesión (nunca desde el formulario) junto al `creador` `@usuario`; las rutinas antiguas sin ese campo se siguen mostrando pero no son editables. Al guardar (crear o actualizar) se redirige al detalle de la rutina. El formulario no incluye botón de borrador: se retiró por no tener persistencia asignada en este hito.
+- **Biblioteca:** «Mis rutinas creadas» filtra por `creadorId` igual al usuario de la sesión, y «Rutinas guardadas» usa la colección plana `guardados` de `db.json` con registros `{id, usuarioId, rutinaId}` sin pares repetidos; el `usuarioId` sale siempre de `leerSesion().id` en código. Quitar una guardada solo borra ese registro (la rutina original queda intacta), y una rutina guardada que ya no exista se muestra como «Rutina no disponible» pudiendo quitarse su registro.
+- **Tracker:** serie a serie con cronómetro y progreso en memoria; la carga es un dato opcional que solo vive en el input durante la visita (se valida entre 0 y 500 kg y no se guarda en ningún sitio: no se ha añadido ningún campo `carga` a las rutinas de `db.json`). Al salir de la ruta o cerrar sesión se detiene el temporizador y se descarta el estado.
+
+### Componentes y URLs antiguas
+
+`componentes.html` se mantiene **aparte, como catálogo de componentes fuera del mapa de pantallas** (el muestrario de la Órbita 3): no es una vista de la SPA, conserva su contenido y sus botones de muestra no son funcionalidad de la app; sus enlaces de vuelta enlazan ya a `index.html#/<ruta>`.
+
+Las siete páginas `.html` antiguas de la etapa multipágina (`comunidad.html`, `detalle-rutina.html`, `crear-rutina.html`, `biblioteca.html`, `tracker.html`, `login.html` y `contacto.html`) se han **borrado sin stubs de redirección**: esas URLs devuelven 404 a propósito, porque el objetivo del hito es que solo exista `index.html` como entrada de la app. En la raíz quedan únicamente `index.html` (la app) y `componentes.html` (el catálogo).
+
+La forma de poner el proyecto en marcha no cambia (ver «Cómo poner en marcha el proyecto» arriba): `npm run api` para la API falsa y servir la carpeta para abrir la app por su único punto de entrada, `index.html`.
