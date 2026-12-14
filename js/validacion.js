@@ -1,5 +1,5 @@
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const REGEX_TELEFONO = /^(?:\+34[\s-]?)?[6789]\d{2}(?:[\s-]?\d{3}){2}$/;
+const REGEX_EMAIL = /^(?=.{1,254}$)(?=[^@]{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+const REGEX_TELEFONO = /^(?:\+34[ -]?)?[6789]\d{2}([ -]?)\d{3}\1\d{3}$/;
 
 export function validarUsuario(valor, { required = true, minLength = 3, maxLength = 20 } = {}) {
     const texto = valor.trim();
