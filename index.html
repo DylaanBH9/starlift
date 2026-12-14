@@ -241,7 +241,7 @@
             <p class="card__hint">Consulta las notas técnicas fijadas durante la sesión.</p>
 
             <menu class="o-stack">
-                <li><a href="tracker.html" class="button button--block">Empezar Tracker</a></li>
+                <li><a id="detalle-empezar-tracker" href="#/tracker" class="button button--block" hidden>Empezar Tracker</a></li>
                 <li><button type="button" id="detalle-guardar" class="button button--secondary button--block">Guardar en Biblioteca</button></li>
                 <li><a id="detalle-editar" href="#/crear-rutina" class="button button--secondary button--block" hidden>Editar rutina</a></li>
             </menu>
@@ -667,6 +667,81 @@
                 </template>
             </section>
         </section>
+    </section>
+    </div>
+</section>
+
+<section data-vista="tracker" hidden>
+    <div class="shell">
+    <section class="shell__main o-stack" aria-labelledby="current-exercise">
+            <nav class="top-nav" aria-label="Aplicación">
+                <ul class="top-nav__list o-cluster">
+                    <li><a href="#/" class="icon-button icon-button--link" title="Inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="visually-hidden">Inicio</span></a></li>
+                    <li><a href="#/comunidad" class="icon-button icon-button--link" title="Explorar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span class="visually-hidden">Explorar</span></a></li>
+                    <li><a href="#/crear-rutina" class="icon-button icon-button--link" title="Crear Rutina"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Crear Rutina</span></a></li>
+                    <li><a href="#/biblioteca" class="icon-button icon-button--link" title="Biblioteca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Biblioteca</span></a></li>
+                    <li><a href="#/tracker" class="icon-button icon-button--link" title="Tracker"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 5l10 7-10 7z"/></svg><span class="visually-hidden">Tracker</span></a></li>
+                </ul>
+            </nav>
+
+    <header class="tracker-status">
+        <p id="tracker-badge" hidden><span class="badge badge--success">✓ Modo Tracker activo</span></p>
+        <p class="tracker-status__routine" id="tracker-rutina">Cargando rutina…</p>
+        <p id="tracker-estado" class="form-error" aria-live="polite"></p>
+    </header>
+
+    <section class="split" aria-label="Entrenamiento en curso">
+        <div class="o-stack">
+            <header>
+                <p class="note" id="tracker-ejercicio-indice">Ejercicio 1 de 1</p>
+                <h1 id="current-exercise">Cargando rutina...</h1>
+            </header>
+
+            <details class="tracker-note" open>
+                <summary class="tracker-note__summary" id="tracker-nota-autor">Nota técnica</summary>
+                <p class="tracker-note__text" id="tracker-nota"></p>
+            </details>
+
+            <article class="card o-stack" aria-labelledby="current-set-heading">
+                <h2 id="current-set-heading">Serie en curso</h2>
+                <p class="card__set-count" id="tracker-serie">Serie 1 de 1</p>
+
+                <dl class="card__metrics">
+                    <dt>Repeticiones</dt>
+                    <dd id="tracker-reps"></dd>
+                    <dt>Descanso</dt>
+                    <dd id="tracker-descanso"></dd>
+                    <dt>Carga (opcional)</dt>
+                    <dd class="field">
+                        <input class="input" type="number" id="tracker-carga" min="0" max="500" step="0.5" placeholder="kg" aria-describedby="error-tracker-carga">
+                        <small id="error-tracker-carga" class="form-error" aria-live="polite"></small>
+                    </dd>
+                </dl>
+            </article>
+
+            <button type="button" id="tracker-completar" class="button button--block">Marcar serie como completada</button>
+
+            <footer class="card__footer-row o-cluster">
+                <a href="#/contacto" class="card__footer-link">Ayuda</a>
+                <a href="#/comunidad" class="card__footer-link">Salir al Feed</a>
+            </footer>
+        </div>
+
+        <aside class="card o-stack" aria-labelledby="session-heading">
+            <h2 id="session-heading">Sesión</h2>
+            <p class="card__hint">Tiempo transcurrido</p>
+            <p class="card__timer"><time id="tracker-timer" datetime="PT0S">00:00</time></p>
+            <p class="card__stats" id="tracker-progreso-texto">0 de 0 series completadas</p>
+            <progress id="tracker-progreso-barra" value="0" max="0" aria-label="Progreso de series">0 de 0</progress>
+            <p class="card__meta" id="tracker-meta">Ejercicio 1 de 1 · Serie 1 de 1</p>
+            <p class="card__tag" id="tracker-tag"></p>
+            <menu class="o-stack">
+                <li><button type="button" id="tracker-iniciar-pausar" class="button button--secondary button--block">Iniciar temporizador</button></li>
+                <li><button type="button" id="tracker-reiniciar" class="button button--secondary button--block">Reiniciar temporizador</button></li>
+                <li><button type="button" id="tracker-finalizar" class="button button--block">Finalizar entrenamiento</button></li>
+            </menu>
+        </aside>
+    </section>
     </section>
     </div>
 </section>

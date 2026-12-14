@@ -8,6 +8,8 @@ export function marcarNavegacionActiva(ruta) {
     const esCrear =
         rutaActual === '/crear-rutina' || rutaActual.startsWith('/crear-rutina/');
     const esBiblioteca = rutaActual === '/biblioteca';
+    const esTracker =
+        rutaActual === '/tracker' || rutaActual.startsWith('/tracker/');
     const enlaces = document.querySelectorAll('header nav a, .top-nav a');
 
     enlaces.forEach((enlace) => {
@@ -17,7 +19,8 @@ export function marcarNavegacionActiva(ruta) {
             href === `#${rutaActual}` ||
             (esComunidad && href === '#/comunidad') ||
             (esCrear && href === '#/crear-rutina') ||
-            (esBiblioteca && href === '#/biblioteca');
+            (esBiblioteca && href === '#/biblioteca') ||
+            (esTracker && href === '#/tracker');
 
         if (activo) {
             enlace.setAttribute('aria-current', 'page');

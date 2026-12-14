@@ -235,7 +235,13 @@ if (document.querySelector('[data-vista="portada"]')) {
                 iniciar: iniciarBiblioteca,
             },
             { ruta: '/tracker', redirigeA: '/biblioteca', requiereSesion: true },
-            { ruta: '/tracker/:id', vista: 'tracker', requiereSesion: true },
+            {
+                ruta: '/tracker/:id',
+                vista: 'tracker',
+                requiereSesion: true,
+                titulo: 'Modo Tracker · Starlift',
+                iniciar: iniciarTracker,
+            },
         ],
         (ruta) => marcarNavegacionActiva(ruta),
     );
@@ -254,6 +260,9 @@ function iniciarDetalle(contexto) {
 
     const enlaceEditar = document.querySelector('#detalle-editar');
     if (enlaceEditar) enlaceEditar.hidden = true;
+
+    const enlaceEmpezarTracker = document.querySelector('#detalle-empezar-tracker');
+    if (enlaceEmpezarTracker) enlaceEmpezarTracker.hidden = true;
 
     const btnGuardarBib = document.querySelector('#detalle-guardar');
     const estadoDetalle = document.querySelector('#detalle-estado');
@@ -380,6 +389,11 @@ function iniciarDetalle(contexto) {
             }
 
             rutinaActual = rutina;
+
+            if (enlaceEmpezarTracker) {
+                enlaceEmpezarTracker.href = `#/tracker/${encodeURIComponent(rutina.id)}`;
+                enlaceEmpezarTracker.hidden = false;
+            }
 
             if (sesion) {
                 try {
@@ -974,6 +988,292 @@ function iniciarBiblioteca(contexto) {
         if (buscador) buscador.value = '';
         if (origen) origen.value = 'all';
         if (orden) orden.value = 'recent';
+    };
+}
+
+// HITO 4 · Modo Tracker: progreso y temporizador solo en memoria durante
+// la visita (sin colecciones nuevas); al salir se para el intervalo.
+
+function iniciarTracker(contexto) {
+    const raiz = document.querySelector('[data-vista="tracker"]');
+    if (!raiz) return () => {};
+
+    const esVigente =
+        typeof contexto?.esVigente === 'function' ? contexto.esVigente : () => true;
+    const q = (selector) => raiz.querySelector(selector);
+    const els = {
+        badge: q('#tracker-badge'),
+        rutina: q('#tracker-rutina'),
+        estado: q('#tracker-estado'),
+        ejercicioIndice: q('#tracker-ejercicio-indice'),
+        ejercicio: q('#current-exercise'),
+        notaAutor: q('#tracker-nota-autor'),
+        nota: q('#tracker-nota'),
+        serie: q('#tracker-serie'),
+        reps: q('#tracker-reps'),
+        descanso: q('#tracker-descanso'),
+        carga: q('#tracker-carga'),
+        completar: q('#tracker-completar'),
+        timer: q('#tracker-timer'),
+        progresoTexto: q('#tracker-progreso-texto'),
+        progresoBarra: q('#tracker-progreso-barra'),
+        meta: q('#tracker-meta'),
+        tag: q('#tracker-tag'),
+        iniciarPausar: q('#tracker-iniciar-pausar'),
+        reiniciar: q('#tracker-reiniciar'),
+        finalizar: q('#tracker-finalizar'),
+    };
+
+    let rutina = null;
+    let ejercicioIdx = 0;
+    let serieActual = 1;
+    let completadas = 0;
+    let totalSeries = 0;
+    let segundos = 0;
+    let intervalo = null;
+    let finalizado = false;
+
+    const formatearTiempo = (total) =>
+        `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+
+    const pintarTimer = () => {
+        if (els.timer) {
+            els.timer.textContent = formatearTiempo(segundos);
+            els.timer.setAttribute('datetime', `PT${segundos}S`);
+        }
+    };
+
+    // Limpieza única de campos entre entradas/rutinas/usuarios (M-01/M-02):
+    // ni la ficha anterior ni la carga tecleada se heredan en la SPA.
+    const limpiarCamposTracker = () => {
+        if (els.rutina) els.rutina.textContent = 'Cargando rutina…';
+        if (els.ejercicioIndice) els.ejercicioIndice.textContent = '';
+        if (els.ejercicio) els.ejercicio.textContent = '';
+        if (els.notaAutor) els.notaAutor.textContent = 'Nota técnica';
+        if (els.nota) els.nota.textContent = '';
+        if (els.serie) els.serie.textContent = '';
+        if (els.reps) els.reps.textContent = '';
+        if (els.descanso) els.descanso.textContent = '';
+        if (els.carga) {
+            els.carga.value = '';
+            marcarErrorCrear(els.carga, null);
+        }
+        if (els.progresoTexto) els.progresoTexto.textContent = '';
+        if (els.progresoBarra) {
+            els.progresoBarra.max = 0;
+            els.progresoBarra.value = 0;
+            els.progresoBarra.textContent = '';
+        }
+        if (els.meta) els.meta.textContent = '';
+        if (els.tag) els.tag.textContent = '';
+    };
+
+    const pararTemporizador = () => {
+        if (intervalo !== null) {
+            clearInterval(intervalo);
+            intervalo = null;
+        }
+        if (els.iniciarPausar) els.iniciarPausar.textContent = 'Iniciar temporizador';
+    };
+
+    const pintarTracker = () => {
+        if (!rutina) return;
+
+        const ejercicios = rutina.ejercicios || [];
+        const ejercicio = ejercicios[ejercicioIdx];
+        if (!ejercicio) return;
+
+        if (els.rutina) els.rutina.textContent = rutina.titulo || '';
+        if (els.ejercicioIndice) {
+            els.ejercicioIndice.textContent = `Ejercicio ${ejercicioIdx + 1} de ${ejercicios.length}`;
+        }
+        if (els.ejercicio) els.ejercicio.textContent = ejercicio.nombre || '';
+        if (els.notaAutor) {
+            els.notaAutor.textContent = `Nota técnica fijada por ${rutina.creador || ''}`;
+        }
+        if (els.nota) els.nota.textContent = ejercicio.notaTecnica || 'Sin nota técnica.';
+        if (els.serie) els.serie.textContent = `Serie ${serieActual} de ${ejercicio.series ?? 0}`;
+        if (els.reps) els.reps.textContent = ejercicio.reps || '';
+        if (els.descanso) els.descanso.textContent = ejercicio.descanso || '';
+        if (els.progresoTexto) {
+            els.progresoTexto.textContent = `${completadas} de ${totalSeries} series completadas`;
+        }
+        if (els.progresoBarra) {
+            els.progresoBarra.max = totalSeries;
+            els.progresoBarra.value = completadas;
+            els.progresoBarra.textContent = `${completadas} de ${totalSeries}`;
+        }
+        if (els.meta) {
+            els.meta.textContent =
+                `Ejercicio ${ejercicioIdx + 1} de ${ejercicios.length} · Serie ${serieActual} de ${ejercicio.series ?? 0}`;
+        }
+        pintarTimer();
+    };
+
+    const deshabilitarControlesTracker = () => {
+        [els.completar, els.iniciarPausar, els.reiniciar, els.finalizar].forEach((btn) => {
+            if (btn) btn.disabled = true;
+        });
+        if (els.carga) els.carga.disabled = true;
+    };
+
+    const mostrarNoEncontradaTracker = (error) => {
+        limpiarCamposTracker();
+        if (els.badge) els.badge.hidden = true;
+        if (els.rutina) els.rutina.textContent = 'Rutina no encontrada';
+        if (els.ejercicio) els.ejercicio.textContent = 'Rutina no encontrada';
+        if (els.estado) {
+            els.estado.textContent =
+                error && !/^Error 404 /.test(error.message)
+                    ? `No se pudo cargar la rutina: ${error.message}`
+                    : 'La rutina solicitada no existe o ha sido eliminada.';
+        }
+        deshabilitarControlesTracker();
+    };
+
+    const alCompletarSerie = () => {
+        if (!rutina || finalizado) return;
+        if (els.carga?.getAttribute('aria-invalid') === 'true') {
+            els.carga.focus();
+            return;
+        }
+
+        const ejercicios = rutina.ejercicios || [];
+        const ejercicio = ejercicios[ejercicioIdx];
+        if (!ejercicio) return;
+
+        completadas += 1;
+        if (serieActual < Number(ejercicio.series)) {
+            serieActual += 1;
+        } else if (ejercicioIdx < ejercicios.length - 1) {
+            ejercicioIdx += 1;
+            serieActual = 1;
+        } else {
+            finalizado = true;
+            pararTemporizador();
+            if (els.estado) els.estado.textContent = 'Entrenamiento completado. Buen trabajo.';
+            if (els.completar) els.completar.disabled = true;
+            if (els.iniciarPausar) els.iniciarPausar.disabled = true;
+            if (els.reiniciar) els.reiniciar.disabled = true;
+        }
+        pintarTracker();
+    };
+
+    const alIniciarPausar = () => {
+        if (!rutina || finalizado) return;
+        if (intervalo !== null) {
+            pararTemporizador();
+            return;
+        }
+        intervalo = setInterval(() => {
+            segundos += 1;
+            pintarTimer();
+        }, 1000);
+        if (els.iniciarPausar) els.iniciarPausar.textContent = 'Pausar temporizador';
+    };
+
+    const alReiniciar = () => {
+        if (!rutina || finalizado) return;
+        pararTemporizador();
+        segundos = 0;
+        pintarTimer();
+    };
+
+    const alFinalizar = () => {
+        pararTemporizador();
+        enrutador?.navegar('/biblioteca');
+    };
+
+    // La carga es solo informativa en memoria (Q9): nunca se guarda; si es
+    // inválida avisa y bloquea completar la serie hasta corregirla.
+    const alCambiarCarga = () => {
+        if (!els.carga) return;
+        const texto = els.carga.value.trim();
+        let mensaje = null;
+        if (texto) {
+            const numero = Number(texto);
+            if (!Number.isFinite(numero) || numero < 0 || numero > 500) {
+                mensaje = 'Introduce una carga entre 0 y 500 kg.';
+            }
+        }
+        marcarErrorCrear(els.carga, mensaje);
+    };
+
+    els.completar?.addEventListener('click', alCompletarSerie);
+    els.iniciarPausar?.addEventListener('click', alIniciarPausar);
+    els.reiniciar?.addEventListener('click', alReiniciar);
+    els.finalizar?.addEventListener('click', alFinalizar);
+    els.carga?.addEventListener('input', alCambiarCarga);
+
+    if (els.badge) els.badge.hidden = true;
+    if (els.estado) els.estado.textContent = '';
+    limpiarCamposTracker();
+    deshabilitarControlesTracker();
+    pintarTimer();
+
+    (async () => {
+        const idTexto = contexto?.parametros?.id ?? null;
+        if (contexto?.idInvalido || !idTexto) {
+            mostrarNoEncontradaTracker();
+            return;
+        }
+
+        try {
+            const [categorias, rutinaObtenida] = await Promise.all([
+                obtenerTodos('categorias'),
+                obtenerPorId('rutinas', Number(idTexto)),
+            ]);
+            if (!esVigente()) return;
+
+            rutina = rutinaObtenida;
+            const categoria = categorias.find(
+                (cat) => String(cat.id) === String(rutina.categoriaId),
+            );
+            if (els.tag) {
+                els.tag.textContent =
+                    `${categoria?.nombre || 'General'} · ${rutina.nivel || ''}`.replace(/ · $/, '');
+            }
+            if (els.badge) els.badge.hidden = false;
+            if (els.carga) els.carga.disabled = false;
+
+            const ejercicios = rutina.ejercicios || [];
+            totalSeries = ejercicios.reduce(
+                (acc, ejercicio) => acc + (Number(ejercicio.series) || 0),
+                0,
+            );
+
+            if (ejercicios.length === 0 || totalSeries === 0) {
+                limpiarCamposTracker();
+                if (els.badge) els.badge.hidden = true;
+                if (els.rutina) els.rutina.textContent = rutina.titulo || '';
+                if (els.ejercicio) els.ejercicio.textContent = 'Sin ejercicios';
+                if (els.tag) {
+                    els.tag.textContent =
+                        `${categoria?.nombre || 'General'} · ${rutina.nivel || ''}`.replace(/ · $/, '');
+                }
+                if (els.estado) els.estado.textContent = 'Esta rutina no tiene ejercicios.';
+                if (els.finalizar) els.finalizar.disabled = false;
+                pintarTimer();
+                return;
+            }
+
+            [els.completar, els.iniciarPausar, els.reiniciar, els.finalizar].forEach((btn) => {
+                if (btn) btn.disabled = false;
+            });
+            pintarTracker();
+        } catch (error) {
+            if (!esVigente()) return;
+            mostrarNoEncontradaTracker(error);
+        }
+    })();
+
+    return () => {
+        pararTemporizador();
+        els.completar?.removeEventListener('click', alCompletarSerie);
+        els.iniciarPausar?.removeEventListener('click', alIniciarPausar);
+        els.reiniciar?.removeEventListener('click', alReiniciar);
+        els.finalizar?.removeEventListener('click', alFinalizar);
+        els.carga?.removeEventListener('input', alCambiarCarga);
     };
 }
 
